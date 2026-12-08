@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#E0461F">
+<link rel="icon" href="icon-192.png">
+<title>CONMIX Project Reports — P&amp;L and Grand Summary</title>
+<style>
+:root{
+  --navy:#E0461F; --navy2:#c23a14; --ink:#16202f; --muted:#64708a; --line:#dfe4ee;
+  --bg:#efedeb; --card:#ffffff; --accent:#E0461F; --soft:#fdece7;
+  --good:#12805c; --goodbg:#e2f5ec; --bad:#c0392b; --badbg:#fbe6e3; --warn:#a56a00; --warnbg:#fdf1d6;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Tahoma,Arial,sans-serif}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+aside{background:var(--navy);color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-size:16px;font-weight:700;letter-spacing:.3px}
+.brand small{display:block;font-weight:400;font-size:12px;color:#ffe1d7;margin-top:2px}
+.drop{border:1.5px dashed #f29a80;border-radius:10px;padding:14px 10px;text-align:center;font-size:12.5px;color:#ffe1d7;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{background:#c23a14;border-color:#ffd0c2;color:#fff}
+.drop b{display:block;font-size:13.5px;color:#fff;margin-bottom:3px}
+.plabel{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#ffe1d7;margin:4px 4px -6px}
+.plist{display:flex;flex-direction:column;gap:6px}
+.pitem{border:1px solid transparent;border-radius:9px;padding:9px 10px;cursor:pointer;background:#c23a14}
+.pitem:hover{background:#b8350f}
+.pitem.sel{background:#fff;color:var(--ink)}
+.pitem .n{font-weight:600;display:flex;align-items:center;gap:7px}
+.pitem .s{font-size:12px;color:#ffe1d7;margin-top:2px;display:flex;justify-content:space-between;gap:6px}
+.pitem.sel .s{color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:#f3b3a0;flex:none}
+.dot.good{background:#2fc28a}.dot.bad{background:#ff6b5a}
+.tag{font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;background:#c23a14;color:#ffe1d7;margin-left:3px}
+.tag.off{opacity:.35}
+.rm{border:0;background:none;color:inherit;opacity:.45;font-size:17px;line-height:1;padding:0 2px;margin-left:4px;cursor:pointer;border-radius:4px}
+.rm:hover{opacity:1;background:#c0392b;color:#fff}
+.pitem.sel .tag{background:var(--soft);color:var(--accent)}
+.side-foot{margin-top:auto;display:flex;gap:8px}
+.dbbox{border-top:1px solid #f29a80;padding-top:10px;margin-top:6px}.dbstat{font-size:12px;color:#ffe1d7;margin:10px 4px 8px;line-height:1.45;word-break:break-word}.dbstat b{color:#fff}.dbstat .dberr{color:#ffb4a8}
+.dbbtns{display:flex;gap:8px;flex-wrap:wrap}
+.gsbox2{border-top:1px solid #f29a80;padding-top:10px;margin-top:6px}.gsurl{width:100%;box-sizing:border-box;border:1px solid #f29a80;background:#fff;color:#1d2433;border-radius:6px;padding:6px 8px;font:inherit;font-size:12px;margin:8px 0 6px}
+.btn.hl{background:#fff;color:#E0461F;border-color:#fff;font-weight:700}.btn.hl:hover{background:#e6ecf8}
+.gsd{position:fixed;inset:0;background:rgba(90,40,20,.35);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:3vh 12px;overflow:auto}
+.gsd[hidden]{display:none}
+#gsbox{background:#fff;border-radius:12px;box-shadow:0 10px 40px rgba(90,40,20,.3);width:min(1080px,100%);overflow:hidden;color:#1d2433;font-size:13px}
+.gsh{background:#E0461F;color:#fff;padding:13px 18px;display:flex;align-items:center;gap:12px}.gst{font-size:17px;font-weight:700}.gsf{font-size:12.5px;opacity:.8}
+.gslive{background:#1f8a4c;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
+.gsx{margin-left:auto;border:0;background:none;color:#fff;font-size:24px;opacity:.7;cursor:pointer}.gsx:hover{opacity:1}
+.gsmsg{font-size:14px;line-height:1.6;padding:26px 18px!important}.gsspin{display:inline-block;width:14px;height:14px;border:2px solid #c3cde0;border-top-color:#E0461F;border-radius:50%;animation:gsr .8s linear infinite;margin-right:10px;vertical-align:-2px}@keyframes gsr{to{transform:rotate(360deg)}}
+.gstabs{display:flex;align-items:flex-end;gap:2px;background:#f1f3f6;padding:8px 18px 0;border-bottom:1px solid #d5dbe5;font-size:12.5px;overflow-x:auto}
+.gslb{font-size:11px;color:#5b6577;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-right:8px;align-self:center;padding-bottom:6px;white-space:nowrap}
+.gstb{white-space:nowrap;padding:5px 10px;border:1px solid #d5dbe5;border-bottom:0;border-radius:6px 6px 0 0;background:#e7eaf0;color:#5b6577}
+.gstb.use{background:#fff;color:#E0461F;font-weight:700;border:2px solid #E0461F;border-bottom:0}.gstb.use small{display:block;font-size:10px;font-weight:700;color:#E0461F;text-transform:uppercase;letter-spacing:.4px}
+.gstb.ig{text-decoration:line-through;opacity:.6}.gstb.more{background:none;border:0;color:#8a93a3}
+.gsbody{max-height:calc(94vh - 190px);overflow:auto}
+.gssec{padding:14px 18px;border-bottom:1px solid #edf0f4}.gssec h4{margin:0 0 4px;font-size:13px;color:#E0461F;text-transform:uppercase;letter-spacing:.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gssub{font-size:12.5px;color:#667085;margin:0 0 10px}
+.gsp{font-size:11px;font-weight:700;border-radius:10px;padding:1px 9px;text-transform:none;letter-spacing:0;white-space:nowrap}
+.gsp.ok{background:#dff3e4;color:#1b6e2f}.gsp.wa{background:#fff1d6;color:#9a5b00}.gsp.bad{background:#fde3e1;color:#a8261b}.gsp.nw{background:#fde7df;color:#b8350f}.gsp.gr{background:#eef0f4;color:#5b6577}
+.gssrc{margin-left:auto;font-size:11.5px;font-weight:600;background:#fdf1ec;color:#b8350f;border:1px solid #f6cbbd;border-radius:5px;padding:1px 4px 1px 8px;text-transform:none;letter-spacing:0}
+.gspk{font:inherit;font-weight:800;color:#E0461F;border:1px solid #f6cbbd;border-radius:4px;background:#fff;padding:0 2px}.gsbad{color:#a8261b}
+.gsvg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px 14px}.gsvg span{display:flex;gap:6px}.gsok{color:#1f8a4c;font-style:normal;font-weight:700}
+.gsdiff{margin-top:10px;border:1px solid #f1c6c1;background:#fff7f6;border-radius:8px;font-size:12.5px}.gsdiff table{width:100%;border-collapse:collapse}
+.gsdiff td,.gsdiff th{padding:4px 10px;text-align:left}.gsdiff th{color:#8a4a44;font-weight:600;border-bottom:1px solid #f1c6c1}.gsdiff .r{text-align:right}
+.gsmiss{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:8px;padding:6px 10px;background:#f7f9fc;border-radius:7px}
+.gsi{display:inline-block;vertical-align:-2px;margin-right:5px}
+.gstk{width:22px;height:22px;border:1.5px solid #c3cde0;border-radius:6px;background:#fff;color:transparent;font-weight:800;font-size:14px;line-height:19px;padding:0;cursor:pointer}
+.gstk:hover{border-color:#0f9d58}.gstk.on{background:#0f9d58;border-color:#0f9d58;color:#fff}
+.gsdiff tr.tk td{background:#eaf6ef}.gsdiff th.c,.gsdiff td.c{text-align:center;width:64px}
+.gscell{font-family:Consolas,monospace;font-size:11.5px;color:#b8350f;background:#fdf1ec;border-radius:4px;padding:0 5px;white-space:nowrap}
+table.gsoc{width:100%;border-collapse:collapse}.gsoc th{font-size:11.5px;color:#5b6577;text-align:left;font-weight:600;padding:5px 8px;border-bottom:2px solid #dfe4ec;white-space:nowrap}
+.gsoc td{padding:5px 8px;border-bottom:1px solid #f0f2f6}.gsoc .r{text-align:right;font-variant-numeric:tabular-nums}.gsoc tr.skip td{color:#9aa3b2}.gsoc tr.gsgrp td{background:#fafbfd}
+.gsup{color:#1f8a4c}.gsdn{color:#c0392b}
+.gsseg{display:inline-flex;border:1px solid #c3cde0;border-radius:7px;overflow:hidden;white-space:nowrap}
+.gsseg button{border:0;border-left:1px solid #c3cde0;background:#fff;font:inherit;font-size:12px;font-weight:600;padding:3px 11px;color:#5b6577;cursor:pointer}.gsseg button:first-child{border-left:0}
+.gsseg button.on{background:#E0461F;color:#fff}.gsseg button.on.kuse{background:#0f9d58}.gsseg button.on.ko{background:#e8a33d}.gsseg button.on.ks,.gsseg button.on.kskip{background:#8a93a3}
+.gslink{border:0;background:none;color:#E0461F;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:0}
+.gsft{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#f7f9fc}.gssum{font-size:13px;color:#3b4456;margin-right:auto}
+.gsb1,.gsb2{border-radius:7px;padding:7px 16px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}.gsb1{background:#E0461F;color:#fff;border:1px solid #E0461F}.gsb1:disabled{opacity:.4;cursor:default}.gsb2{border:1px solid #c3cde0;color:#E0461F;background:#fff}
+.dft{font-size:10px;font-weight:800;color:#fff;background:#e8a33d;border-radius:3px;padding:0 5px;margin-left:6px;letter-spacing:.5px;vertical-align:1px}
+.tag.dr{background:#e8a33d;color:#fff}
+.draftm{margin:-30px 0 18px;text-align:center;font:700 12px Arial,Helvetica,sans-serif;color:#9a5b00;letter-spacing:.5px}
+.srcn{font-size:12px;color:#667085;margin-left:auto}
+@media print{.gsd{display:none!important}}
+.ibtn.gsq{border-color:#3aa86b;background:#123a2a;position:relative}.ibtn.gsq:hover{background:#17503a}
+.ibtn.gsq .gqa{position:absolute;right:2px;bottom:2px;background:#E0461F;border-radius:50%}
+.ibtn.gsq.busy .gqa{animation:gsr .8s linear infinite}
+.gqpop{position:fixed;right:18px;top:62px;z-index:55;background:#fff;border-radius:10px;box-shadow:0 10px 32px rgba(90,40,20,.3);font-size:13px;color:#1d2433}
+.gqpop[hidden]{display:none}
+.gqpop.toast{display:flex;gap:12px;align-items:center;padding:11px 14px;border-left:4px solid #0f9d58;max-width:560px}
+.gqpop.toast b{color:#E0461F}.gqpop.toast small{display:block;color:#667085;font-size:12px;margin-top:2px}
+.gqi{font-size:18px;color:#0f9d58;font-weight:700}.gqi.bad{color:#c0392b}
+.gqx{border:0;background:none;color:#8a93a3;font-size:20px;cursor:pointer;padding:0 2px;margin-left:4px}.gqx:hover{color:#1d2433}
+.gqpop.pop{width:min(660px,calc(100vw - 36px));overflow:hidden}
+.gqh{background:#E0461F;color:#fff;padding:10px 14px;display:flex;gap:6px;align-items:center}.gqh span{font-size:12px;opacity:.8}.gqh .gqx{margin-left:auto;color:#ffe1d7}
+.gqb{padding:10px 14px;max-height:60vh;overflow:auto}
+.gqdone{font-size:12.5px;color:#1b6e2f;background:#eaf6ef;border-radius:7px;padding:6px 10px;margin-bottom:10px}
+.gqq{font-size:11.5px;font-weight:700;color:#5b6577;text-transform:uppercase;letter-spacing:.5px;margin:4px 0 4px}
+.gqr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f0f2f6}.gqr:last-child{border:0}
+.gqr .nm{font-weight:600;min-width:150px}.gqr .why{color:#5b6577;font-size:12.5px;flex:1;display:flex;gap:6px;align-items:center}
+.gqf{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#f7f9fc}.gqf span{font-size:12.5px;color:#3b4456;margin-right:auto}
+@media print{.gqpop{display:none!important}}
+.msel select{min-width:120px}
+.msg.info{background:#e8eefb;color:#E0461F}.msg .btn{margin-left:8px;color:#E0461F;border-color:#E0461F;padding:3px 9px}
+.btn{border:1px solid #f29a80;background:transparent;color:#ffe1d7;border-radius:7px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.btn:hover{background:#b8350f}
+main{padding:22px 28px 60px;min-width:0}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:24px;margin:0;color:var(--navy)}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:18px}
+.tab{padding:9px 18px;font-weight:600;color:var(--muted);cursor:pointer;border:0;background:none;font:inherit;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab.on{color:var(--navy);border-bottom-color:var(--accent)}
+.printbtn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:7px 12px;font:inherit;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.kpi .v{font-size:20px;font-weight:700;color:var(--navy);margin-top:3px;font-variant-numeric:tabular-nums}
+.kpi .x{font-size:12px;color:var(--muted);margin-top:1px}
+.kpi.good{background:var(--goodbg);border-color:#bfe6d3}.kpi.good .v{color:var(--good)}
+.kpi.bad{background:var(--badbg);border-color:#f3c5bf}.kpi.bad .v{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card h3{margin:0;padding:9px 14px;background:var(--navy);color:#fff;font-size:13px;letter-spacing:.4px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 14px;border-bottom:1px solid #edf0f6;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:#f7f9fc;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.num{font-weight:600}
+.neg{color:var(--bad)} .pos{color:var(--good)}
+tr.total td{background:var(--soft);font-weight:700}
+tr.grp td{background:#f7f9fc;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}
+.badge{display:inline-block;border-radius:20px;padding:2px 10px;font-weight:700;font-size:12px}
+.badge.good{background:var(--goodbg);color:var(--good)}.badge.bad{background:var(--badbg);color:var(--bad)}.badge.warn{background:var(--warnbg);color:var(--warn)}
+.cpi{display:inline-block;min-width:54px;text-align:center;border-radius:5px;padding:1px 6px}
+.empty{background:var(--card);border:1px dashed #c3ccdd;border-radius:12px;padding:44px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--navy);font-size:17px;margin-bottom:6px}
+.link{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.msgs{margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.msg{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px}
+.mt{margin-top:14px}
+.scroll{overflow-x:auto}
+@media (max-width:800px){.app{grid-template-columns:1fr}aside{position:static;height:auto}}
+@media print{
+  aside,.tabs,.printbtn,.link,.msgs{display:none!important}
+  .app{display:block} main{padding:0} body{background:#fff}
+  .card,.kpi{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ===== report sheets (follow the original PDF formatting) ===== */
+.sheetwrap{overflow-x:auto;padding-bottom:6px}
+.sheet{background:#fff;box-shadow:0 2px 14px rgba(90,40,20,.14);border:1px solid #d5dbe7;margin:0 auto;color:#000}
+.sheet td,.sheet th{border-bottom:0;padding:0;vertical-align:middle;background:none;text-transform:none;letter-spacing:0;color:inherit;font-size:inherit}
+.r{text-align:right}
+/* P&L */
+.sheet.pl{width:800px;max-width:100%;padding:36px 62px 50px}
+.shead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 -40px 44px;font-family:Arial,Helvetica,sans-serif}
+.shead .co{font-size:11px;font-weight:700;line-height:1.35}
+.shead .ttl{font-size:19px;font-weight:700}
+.logo{justify-self:end}
+.logo img{height:64px;display:block}
+.logo b{display:block;font-size:13px;letter-spacing:1px;margin-top:2px}
+.logo small{display:block;font-size:6.5px;letter-spacing:1px;color:#555;margin-top:2px}
+.plt{border:2px solid #000;font-family:"Times New Roman",Times,serif;font-size:15px;table-layout:fixed}
+.sheet .plt td{border:1px solid #000;padding:1px 3px;font-weight:700;line-height:1.18;background:#fff}
+.sheet .plt td.v{text-align:center;font-weight:400;background:#f2f2f2}
+.sheet .plt tr.hdr td{background:#E0461F;color:#fff;font-size:16px;padding:5px 3px;border-color:#000}
+.sheet .plt tr.hdr td.v{font-weight:700}
+.sheet .plt tr.big td{font-size:16px;padding:6px 3px;background:#f2f2f2}
+.sheet .plt tr.big td.v{font-weight:700}
+.sheet .plt tr.vb td.v{color:#1b4aa0;font-weight:700}
+.sheet .plt tr.vl td.v{color:#1b4aa0}
+.sheet .plt tr.vk td.v{font-weight:700}
+.sheet .plt tr.yl td.v{background:#fff2cc}
+.sheet .plt tr.gr td.v{background:#a9e3b4}
+.sheet .plt tr.top td{border-top:3px solid #000}
+.plt2{margin-top:18px}
+.sheet .plt tr.st td.v{color:#fff;font-weight:400}
+.sheet .plt tr.st.bad td.v{background:#d0432a}
+.sheet .plt tr.st.good td.v{background:#2e9e5b}
+.sheet .plt tr.st.warn td.v{background:#d99a1c}
+.sheet .plt td.p{text-align:center;font-weight:400;color:#1b4aa0;background:#fff}
+.sheet .plt tr.hdr td.p{color:#fff;font-weight:700;background:#E0461F}
+.sheet .plt .pp{position:relative;cursor:help;border-bottom:1px dotted #1b4aa0}
+.sheet .plt .pp:hover::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 8px);z-index:9;width:max-content;max-width:300px;white-space:pre-line;text-align:left;
+  background:#1d2433;color:#fff;font:400 12px/1.45 "Segoe UI",Arial,sans-serif;padding:7px 10px;border-radius:6px;box-shadow:0 4px 14px #0003}
+@media print{.sheet .plt .pp{border-bottom:0}}
+/* Grand Summary (CONMIX "Cost Report Grand Summary") */
+.sheet.ex{width:1320px;padding:24px 28px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.25}
+.gsh2{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:20px;margin-bottom:10px}
+.sheet .gbox{width:auto;border-collapse:collapse;font-size:12px}
+.sheet .gbox td{border:1px solid #c9c9c9;padding:3px 9px;white-space:nowrap}
+.sheet .gbox td:first-child{color:#555}
+.gsh2>.gbox{justify-self:start;min-width:330px}
+.gttl{text-align:center}.gttl div{font-size:20px;font-weight:700}.gttl small{display:block;color:#667085;font-size:12px;margin-top:3px}
+.gright{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.gright .logo img{height:36px}
+.gkey{display:flex;gap:6px;align-items:center;font-size:11px;color:#555;margin:2px 0 12px}
+.gkey .k{font-weight:700;border-radius:3px;padding:2px 8px}
+.gt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.sheet .gt th{background:#ffe08a;color:#1d2433;font-weight:700;padding:7px 5px;border:1px solid #c9b468;text-align:center;font-size:12.5px;line-height:1.2}
+.sheet .gt th.vh{color:#1e8e3e}
+.sheet .gt tr.grp th{background:none;border:0;padding:0 0 4px}
+.sheet .gt tr.grp th.bx{background:#fff;border:1px solid #333;padding:5px}
+.sheet .gt th.gap,.sheet .gt td.gap{background:none!important;border:0!important;padding:0}
+.sheet .gt td{border:1px solid #c9c9c9;padding:6px 7px;font-weight:700;font-variant-numeric:tabular-nums}
+.sheet .gt td.n{text-align:right;white-space:nowrap}
+.sheet .gt td.cd{text-align:center;font-family:"Times New Roman",Times,serif}
+.sheet .gt td.pk{text-align:center;font-weight:400;font-family:"Times New Roman",Times,serif;overflow-wrap:anywhere}
+.sheet .gt td.ind{text-align:center;font-size:11.5px;white-space:nowrap;font-family:Calibri,Arial,sans-serif}
+.sheet .gt tr.gsec td{background:#002060;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.sheet .gt tr.gsec td.pk{text-align:left;font-weight:700}
+.sheet .gt tr.gsec .negv{color:#ff9d8f!important}
+.sheet .gt tr.gsub td{background:#aeaaaa;font-family:Arial,Helvetica,sans-serif}
+.sheet .gt tr.gsub td.pk{text-align:left;font-weight:700}
+.sheet .gt tr.gsub .negv{color:#8b0000!important}
+.sheet .gt tr.gpk td.cd{background:#a9d08e}
+.sheet .gt tr.gtot td{background:#ffd966;color:#c00000;font-family:Arial,Helvetica,sans-serif}
+.sheet .gt tr.gtot td.pk{font-weight:700}
+.sheet .gt tr.gtot .negv{color:#c00000}
+.sheet .gt td.iY,.gkey .iY{background:#ffff00!important;color:#000!important}
+.sheet .gt td.iR,.gkey .iR{background:#ff0000!important;color:#fff!important}
+.sheet .gt td.iB,.gkey .iB{background:#111!important;color:#fff!important}
+.sheet .gt td.iG,.gkey .iG{background:#92d050!important;color:#000!important}
+.sheet .gt td.iO{background:#fff!important;color:#1d2433!important}
+.gfoot{display:flex;justify-content:space-between;font-size:11px;color:#777;margin-top:10px}
+@media print{
+  .sheet{box-shadow:none;border:0;margin:0}
+  .sheetwrap{overflow:visible;padding:0}
+  main{padding:0!important}
+  .head{display:none!important}
+  .gfoot span:last-child{display:none}
+}
+/* ===== top bar layout ===== */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--navy);color:#fff;padding:9px 20px;box-shadow:0 2px 10px rgba(90,40,20,.25)}
+.topbar .brand .ver{font-size:11px;font-weight:600;color:#ffe1d7;margin-left:6px;padding:2px 6px;border:1px solid #f29a80;border-radius:10px;letter-spacing:0;vertical-align:2px}
+@media print{.ver{display:none}}
+.topbar .brand{font-size:16px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.psel{display:flex;align-items:center;gap:8px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#ffe1d7}
+.psel select{min-width:150px;max-width:30vw;font:inherit;font-size:14.5px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--navy);background:#fff;border:0;border-radius:7px;padding:7px 10px;cursor:pointer}
+.psel select:disabled{opacity:.6;cursor:default}
+.ttabs{display:flex;gap:4px;background:#c23a14;border-radius:9px;padding:3px}
+.topbar .tab{padding:6px 14px;border:0;border-radius:7px;margin:0;color:#ffe1d7;font-size:13.5px}
+.topbar .tab:hover{color:#fff}
+.topbar .tab.on{background:#fff;color:var(--navy)}
+.pmeta{font-size:12.5px;color:#ffe1d7;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.grow{flex:1}
+.ibtn{width:36px;height:36px;display:grid;place-items:center;border:1px solid #f29a80;border-radius:8px;background:transparent;color:#ffe1d7;cursor:pointer}
+.ibtn:hover{background:#b8350f;color:#fff}
+body.editing #edit{background:#fff;color:var(--navy);border-color:#fff}
+main{padding:22px 24px 60px}
+aside{position:fixed;top:0;right:0;left:auto;width:330px;max-width:92vw;height:100vh;z-index:40;transform:translateX(105%);transition:transform .2s ease;box-shadow:-8px 0 30px rgba(0,0,0,.3)}
+body.editing aside{transform:none}
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(40,20,10,.4);display:none}
+body.editing .scrim{display:block}
+.phead{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.pclose{border:0;background:none;color:#ffe1d7;font-size:24px;line-height:1;cursor:pointer;padding:0 4px;border-radius:5px}
+.pclose:hover{background:#b8350f;color:#fff}
+.addbtn{margin-top:16px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:600;padding:9px 18px;cursor:pointer}
+.addbtn:hover{background:#b8350f}
+body.dragging main{outline:3px dashed var(--accent);outline-offset:-10px}
+@media (max-width:800px){aside{position:fixed;height:100vh}.pmeta{display:none}}
+@media print{.topbar,.scrim{display:none!important}}
+/* ===== print: P&L fills A4 portrait, Grand Summary fills A3 landscape ===== */
+.sheet.pl.pm{width:800px;max-width:none;padding:14px 26px 18px}
+.sheet.pl.pm .shead{margin:0 0 26px}
+.sheet.ex.pm{width:var(--pw,1320px)}
+@media print{
+  .sheet.ex{width:var(--pw,1320px)}
+  html,body{height:auto!important;background:#fff!important}
+  main{padding:8mm!important}
+  .sheetwrap{overflow:visible!important;padding:0!important}
+  .sheet{zoom:var(--pz,1);margin:0 auto!important;border:0!important;box-shadow:none!important}
+  .sheet.pl{width:800px;max-width:none;padding:14px 26px 18px}
+  .sheet.pl .shead{margin:0 0 26px}
+}
+/* ===== portfolio sheet ===== */
+.sheet.pf{width:max-content;padding:20px 24px 18px;font-family:"Segoe UI",Arial,sans-serif;color:#1d2433}
+.pfhead{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:3px solid #E0461F;padding-bottom:12px}
+.pfhead .co{font-size:14px;color:#5b6577}.pfhead .ttl{font-size:26px;font-weight:700;color:#E0461F;margin:0;text-align:left}
+.pfr{display:flex;align-items:flex-end;gap:26px}.pfr .logo{position:static;margin:0}.pfr .logo img{height:60px;width:auto}
+.pfhead .pfdate{font-size:15px;color:#5b6577;text-align:right;line-height:1.35}.pfhead .pfdate b{color:#E0461F;font-size:17px}
+.pfk{width:0;min-width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0}
+.kc{border:1px solid #e1e5ec;border-left:5px solid #E0461F;border-radius:8px;padding:8px 12px;background:#fafbfc}
+.kc .l{font-size:13px;color:#5b6577;text-transform:uppercase;letter-spacing:.5px;font-weight:600}.kc .kv{font-size:22px;font-weight:700;color:#E0461F;margin-top:2px}
+.kc .s{font-size:13px;color:#5b6577}.kc.good{border-left-color:#2e7d32}.kc.bad{border-left-color:#c62828}.kc.bad .kv,.kc .kv .negv{color:#c62828}
+.sheet.pf .pft{border-collapse:collapse;font-size:15.5px;table-layout:auto;width:100%}
+.sheet.pf .pft td,.sheet.pf .pft th{border:0;border-bottom:1px solid #e3e6ec;padding:7px 5px;line-height:1.2;white-space:nowrap}
+.sheet.pf .pft td{vertical-align:middle}
+.sheet.pf .pft td.pg{padding-top:2px}
+.sheet.pf .pft td.pn,.sheet.pf .pft td.cl{white-space:normal;max-width:118px;min-width:70px}
+.sheet.pf .pft tr.hd th{background:#b8350f;color:#fff;font-weight:600;text-align:center;vertical-align:middle;font-size:14px;padding:6px 5px;border-left:1px solid #ffffff40;border-bottom:0}
+.sheet.pf .pft tr.grp th{background:#E0461F;text-transform:uppercase;letter-spacing:.5px;font-size:12px;border-left:2px solid #fff}
+.sheet.pf .pft td{background:#fff}
+.sheet.pf .pft td.v{text-align:right;font-variant-numeric:tabular-nums}
+.sheet.pf .pft td.c{text-align:center}
+.sheet.pf .pft td.pn{font-weight:700;color:#E0461F}.sheet.pf .pft td.cl{color:#5b6577}
+.sheet.pf .pft td.b{font-weight:700}
+.sheet.pf .pft td.neg,.sheet.pf .pft .negv{color:#c62828}
+.sheet.pf .pft td.sep,.sheet.pf .pft th.sep{border-left:2px solid #c9d0dc}.sheet.pf .pft tr.grp th.sep{border-left:2px solid #fff}
+.sheet.pf .pft tr[data-k]:nth-child(even) td{background:#f4f5f7}
+.sheet.pf .pft td.st{text-align:center}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:13px;font-weight:700;background:#fff1d6;color:#8a5a00}
+td.st.bad .pill{background:#fde3e3;color:#b71c1c}td.st.good .pill{background:#dff3e4;color:#1b6e2f}
+.chip{display:inline-block;min-width:44px;padding:2px 6px;border-radius:5px;font-weight:700}
+.chip.bad{background:#fde3e3;color:#b71c1c}.chip.warn{background:#fff1d6;color:#8a5a00}.chip.good{background:#dff3e4;color:#1b6e2f}
+.sheet.pf .pft td.pg{position:relative;width:120px;min-width:120px;padding-bottom:12px}
+.sheet.pf .pft td.pg i{position:absolute;left:8px;right:8px;bottom:6px;height:6px;border-radius:3px;background:linear-gradient(90deg,#5b7fc4 var(--pg),#e3e8f1 var(--pg))}
+.sheet.pf .pft tr[data-k]{cursor:pointer}
+.sheet.pf .pft tr[data-k]:hover td{background:#e9eef7}
+.sheet.pf .pft tr.tot td{background:#fbe3da;font-weight:700;border-top:2px solid #E0461F;border-bottom:2px solid #E0461F;font-size:16px;color:#E0461F}
+.sheet .pflegend{width:0;min-width:100%;line-height:1.5;margin-top:10px;font-size:13.5px;color:#3b4456}.pflegend b{color:#E0461F}
+.pfnote{width:0;min-width:100%;font-size:11.5px;color:#5b6577;margin-top:8px;line-height:1.4}
+@media screen{.sheet.pf{zoom:var(--sz,1);margin:0 auto}}
+@media print{.sheet.pf{width:max-content}.sheet.pf *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* ===== month comparison ===== */
+.vbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;font-family:"Segoe UI",Arial,sans-serif;font-size:13px}
+.vsw{display:inline-flex;border:1px solid #c3cde0;border-radius:7px;overflow:hidden}
+.vsw button{border:0;background:#fff;color:#E0461F;font:inherit;font-weight:600;padding:5px 13px;cursor:pointer}.vsw button+button{border-left:1px solid #c3cde0}
+.vsw button.on{background:#E0461F;color:#fff}.vsw button:not(.on):hover{background:#fdf1ec}
+.cmpk{display:inline-flex;align-items:center;gap:7px;color:#5b6577}.cmpk select{font:inherit;font-weight:600;color:#E0461F;border:1px solid #c3cde0;border-radius:6px;padding:4px 6px;background:#fdf1ec;cursor:pointer}
+.vnote{color:#8a93a3;font-style:italic}
+@media print{.vbar{display:none!important}}
+.vu,.sheet .pft td.vu{color:#1f7a4a}.vd,.sheet .pft td.vd{color:#c4352b}.vn,.sheet .pft td.vn{color:#5b6577}
+.sheet.pf .pft td.dl{font-weight:600}.sheet.pf .pft td.dl i,.sheet .plt td.dv i{font-style:normal;font-size:.68em;margin-right:4px;vertical-align:1px}
+.sheet.pf .pft td.dz,.sheet .plt td.dz{color:#b8bfcc;text-align:center}
+.sheet.pf.cmp .was{color:#8a93a3;font-size:.85em;margin-left:6px}.sheet.pf.cmp .hs{font-weight:400;opacity:.8}
+.sheet.pf.cmp td.stc .old{color:#8a93a3;text-decoration:line-through;font-size:.85em}
+.sheet.pf.cmp .pill.bad{background:#fde3e3;color:#b71c1c}.sheet.pf.cmp .pill.good{background:#dff3e4;color:#1b6e2f}
+.sheet.pf.cmp tr.nw td{color:#8a93a3}
+.pfins{width:0;min-width:100%;margin-top:12px;font-size:14px;background:#f4f7fc;border-radius:7px;padding:8px 12px;line-height:1.5}.pfins b{color:#E0461F}
+.pfins .tg{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#fff!important;background:#E0461F;border-radius:3px;padding:1px 7px;margin-right:8px}
+.sheet .plt td.dv{text-align:right;font-weight:600;background:#fff;padding-right:6px;white-space:nowrap;font-size:13.5px;font-family:"Segoe UI",Arial,sans-serif}
+.sheet .plt td.dv.vu{color:#1f7a4a}.sheet .plt td.dv.vd{color:#c4352b}.sheet .plt td.dv.vn{color:#5b6577}
+.sheet .plt td.dv .pp{border-bottom:0}.sheet .plt td.dv.dz{text-align:center;color:#b8bfcc}
+.sheet .plt tr.hdr td.v{text-align:center}
+.sheet.plv .plt td.bv{color:#5b6577}.sheet.plv .plt tr.vb td.bv,.sheet.plv .plt tr.vl td.bv{color:#5b7fc4}
+.sheet.plv .plt tr.chg td:first-child{box-shadow:inset 4px 0 0 #E0461F}
+.sheet.plv .plt tr.st td.bv{color:#fff}.sheet.plv .plt td.bv.s2.bad{background:#e7958a}.sheet.plv .plt td.bv.s2.good{background:#8fcaa6}.sheet.plv .plt td.bv.s2.warn{background:#e8c27a}
+.vmiss{background:#fff4e0;border:1px solid #f0d49b;border-radius:6px;padding:6px 10px;margin:0 0 10px;font:13px "Segoe UI",Arial,sans-serif}
+.vleg{margin-top:10px;font:12px "Segoe UI",Arial,sans-serif;color:#5b6577}
+.sheet.ck .pfdate{font-family:"Times New Roman",Times,serif;font-size:15px;margin-bottom:8px}
+.sheet.ck .pft{border:2px solid #000;font-family:"Times New Roman",Times,serif;font-size:13.5px;border-collapse:collapse}
+.sheet.ck .pft td,.sheet.ck .pft th{border:1px solid #000;padding:4px 5px;line-height:1.2;white-space:nowrap}
+.sheet.ck .pft tr.hd th{background:#E0461F;color:#fff;font-weight:700;text-align:center;font-size:13px;padding:6px 4px}
+.sheet.ck .pft td{background:#fff}
+.sheet.ck .pft td.v{text-align:right;background:#f2f2f2;font-variant-numeric:tabular-nums}
+.sheet.ck .pft td.c{text-align:center}
+.sheet.ck .pft td.b{font-weight:700;color:#1b4aa0}
+.sheet.ck .pft td.neg{color:#c00000}
+.sheet.ck .pft td.st{text-align:center;color:#fff}
+.sheet.ck .pft td.st.bad{background:#d0432a}.sheet.ck .pft td.st.good{background:#2e9e5b}.sheet.ck .pft td.st.warn{background:#d99a1c}
+.sheet.ck .pft tr.tot td{border-top:3px solid #000;font-weight:700;background:#fbe3da}
+/* ===== analysis ===== */
+.sheet.an{width:auto;min-width:1100px;max-width:1700px;padding:20px 24px 18px;font-family:"Segoe UI",Arial,sans-serif;color:#1d2433}
+.ansub{display:flex;gap:6px;margin:12px 0 0}.ansub button{padding:6px 14px;border-radius:6px;font:600 13px "Segoe UI",Arial,sans-serif;color:#667085;border:1px solid #e6e9ef;background:#fff;cursor:pointer}.ansub button.on{background:#E0461F;color:#fff;border-color:#E0461F}
+.ankp{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:12px 0}
+.ank{border:1px solid #e6e9ef;border-radius:10px;padding:10px 14px;background:linear-gradient(#fff,#fbfcfe)}.ank .l{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:#667085;font-weight:600}
+.ank .v{font-size:24px;font-weight:700;color:#E0461F;margin-top:3px;font-variant-numeric:tabular-nums}.ank .v.neg,.ank .v .negv{color:#b42318}.ank .s{font-size:12px;color:#667085}
+.angrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.angrid>.anc{grid-column:span 2}.angrid>.anc.one{grid-column:span 1}
+.anc{border:1px solid #e6e9ef;border-radius:10px;padding:14px 16px 12px;min-width:0}
+.anc h3{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;color:#1d2433}.anc .n{font-size:11px;font-weight:700;color:#fff;background:#E0461F;border-radius:4px;padding:1px 6px}
+.anc .q{font-size:12.5px;color:#667085;margin:3px 0 2px}
+.anchart{height:380px;width:100%}
+.sheet.an.anprint{width:2200px;max-width:none;padding:26px 30px 18px}@media print{.sheetwrap:has(.sheet.an){width:420mm;height:290mm;overflow:hidden;display:flex;justify-content:center;align-items:center}html:has(.sheet.an),body:has(.sheet.an){height:290mm;overflow:hidden;margin:0}body:has(.sheet.an) main{position:fixed;left:0;top:0;width:420mm;height:290mm;min-height:0!important}}.sheet.an.anprint .anchart{height:290px}.sheet.an.anprint table.anmx{font-size:12px}.sheet.an.anprint table.anmx td .c{padding:1px 0;margin:1px 2px}.sheet.an.anprint table.anmx th{padding:4px}.sheet.an.anprint .anc{padding:10px 14px 8px}
+
+.anc .ins{margin-top:6px;border-top:1px solid #e6e9ef;padding-top:8px;font-size:12.5px;line-height:1.45}.anc .ins b{color:#E0461F}
+.anc .ins::before{content:"KEY INSIGHT";font-size:10px;font-weight:700;letter-spacing:.9px;color:#fff;background:#E0461F;border-radius:3px;padding:1px 6px;margin-right:8px}
+table.anmx{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;margin-top:6px}
+table.anmx th{font-size:12px;color:#fff;background:#b8350f;padding:7px 6px;font-weight:600;text-align:center;border:0;line-height:1.25}
+.anc h3 .ansel{margin-left:auto;font:600 12.5px "Segoe UI",Arial,sans-serif;color:#E0461F;border:1px solid #d0d5dd;border-radius:6px;padding:4px 8px;background:#fff;max-width:240px}
+table.anmx th small{display:block;font-weight:400;font-size:10.5px;opacity:.85;margin-top:2px}
+@media print{.anc h3 .ansel{border:0;appearance:none;padding:0}}
+table.anmx th[data-tip]{position:relative;cursor:help}table.anmx td .c{white-space:nowrap}
+table.anmx th .tipi{display:inline-grid;place-items:center;width:13px;height:13px;margin-left:5px;border-radius:50%;border:1px solid #ffffff99;font:italic 700 9px Georgia,serif;opacity:.8;vertical-align:1px}
+table.anmx th[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:260px;white-space:normal;text-align:left;
+  background:#1d2433;color:#fff;font-size:12px;font-weight:400;line-height:1.4;padding:7px 10px;border-radius:6px;box-shadow:0 4px 14px #0003;text-transform:none;letter-spacing:0}
+table.anmx th[data-tip]:hover::before{content:"";position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);border:5px solid transparent;border-bottom-color:#1d2433;z-index:5}
+table.anmx th{font-size:12.5px;padding:9px 6px;letter-spacing:.2px}
+@media print{table.anmx th .tipi{display:none}}
+table.anmx th:first-child{text-align:left;border-radius:6px 0 0 0}table.anmx th:last-child{border-radius:0 6px 0 0}
+table.anmx td{padding:0;border:0;border-bottom:1px solid #fff;text-align:center;font-variant-numeric:tabular-nums;vertical-align:middle}
+table.anmx td.mn{text-align:left;font-weight:600;color:#E0461F;padding:0 8px;border-bottom:1px solid #eef0f4}
+table.anmx td .c{display:block;margin:1px 2px;padding:3px 0;border-radius:4px;font-weight:600}
+table.anmx td .c.g.bad{color:#b42318}table.anmx td .c.g.ok{color:#2a8a57}
+table.anmx tr.tot td{border-top:2px solid #E0461F;font-weight:700}
+.anlg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:11.5px;color:#667085;margin-top:8px}.anlg b{font-weight:600;color:#1d2433}.anlg span{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.anlg i{display:inline-block;width:22px;height:10px;border-radius:2px;border:1px solid #0000000f}
+@media print{.ansub{display:none}.sheet.an *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.ckbtn{margin-top:14px;width:100%;padding:10px;border-radius:9px;border:1px dashed #6f86b8;background:transparent;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.ckbtn:hover{background:#b8350f}
+.sheet .ckt{width:100%}
+.sheet .ckt td.lb{font-weight:700}
+.sheet .ckt td.lb small{display:block;font-weight:400;font-size:11px;color:#555;font-family:Arial,Helvetica,sans-serif}
+.sheet .ckt tr.ph td{background:#fbe3da;font-weight:700;font-size:15px;border-top:3px solid #000;padding:6px}
+.sheet .ckt tr.ph td span{font-weight:400;font-size:13px}
+.sheet .ckt td.st{width:60px}
+.negv{color:#c00000!important}
+</style>
+<style>.pver{display:none}@media print{.pver{display:block;text-align:right;font:9px Arial,Helvetica,sans-serif;color:#8a93a3;margin-top:6px}}.sheet.an.anprint .pfdate .pver{display:block;text-align:right;font:10px Arial,Helvetica,sans-serif;color:#8a93a3;margin-top:2px}.sheet.an.anprint table.anmx th .tipi{display:none}.sheet.an.anprint .ansel{border:0;padding:0;appearance:none}</style>
+<style>
+/* ===== CONMIX theme ===== */
+.topbar{box-shadow:0 2px 10px rgba(120,40,15,.28)}
+.shead .logo img{height:42px}
+.sheet .gt td.cd{padding:6px 3px}
+.tlogo{background:#fff;border-radius:6px;padding:4px 8px;display:flex;align-items:center;height:36px;flex:none}.tlogo img{height:26px;display:block}
+.topbar{gap:10px;padding:9px 16px}.topbar .ibtn{flex:none}.topbar .tab{padding:6px 10px}.psel{gap:6px}.psel select{min-width:120px}.topbar .brand{font-size:15px}.topbar .brand .ver{font-size:10px;margin-left:4px}
+.sheet .plt tr.hdr td{background:#1f4e79}
+.sheet .plt tr.hdr td.v,.sheet .plt tr.hdr td.p{background:#f2f2f2;color:#000}
+.sheet .plt tr.big td:first-child{background:#1f4e79;color:#fff}
+.msg.info{background:#fdece7;color:#8a2f12}.msg .btn{color:#8a2f12;border-color:#8a2f12}
+</style>
+<style id="pagestyle"></style>
+</head>
+<body>
+<header class="topbar">
+  <div class="tlogo"><img src="__LOGO__" alt="CONMIX"></div>
+  <div class="brand">CONMIX Project Reports <span class="ver" title="App version and build date">v__VERSION__</span></div>
+  <label class="psel msel"><span>Month</span><select id="msel"></select></label>
+  <label class="psel"><span>Project</span><select id="psel"></select></label>
+  <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Grand Summary</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
+  <span class="grow"></span>
+  <button class="ibtn gsq" id="gsq" hidden title="Refresh from Google Sheet" aria-label="Refresh from Google Sheet"><svg viewBox="0 0 16 20" width="15" height="19" aria-hidden="true"><path d="M2 0h8l6 6v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z" fill="#0F9D58"/><path d="M10 0l6 6h-4a2 2 0 0 1-2-2z" fill="#87CEAC"/><rect x="3.5" y="9" width="9" height="7" rx=".6" fill="#fff"/><path d="M3.5 11.5h9M3.5 14h9M7 9v7" stroke="#0F9D58" stroke-width="1"/></svg><svg class="gqa" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
+  <button class="ibtn" id="savecopy" title="Save a copy with the data inside (to send to someone)" aria-label="Save a copy with data"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></button>
+  <button class="ibtn" id="xlsx" hidden title="Export to Excel (A4, ready to print)" aria-label="Export to Excel"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l5 8M13 8l-5 8"/><path d="M16 8v8"/></svg></button>
+  <button class="ibtn" id="print" title="Save as PDF / Print" aria-label="Save as PDF"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><text x="12" y="17.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="6.6" font-weight="700" fill="currentColor" stroke="none">PDF</text></svg></button>
+  <button class="ibtn" id="edit" title="Edit projects: add PDFs or remove a project" aria-label="Edit projects"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+<aside id="panel">
+  <div class="phead"><b>Edit projects</b><button class="pclose" id="pclose" title="Close" aria-label="Close">&times;</button></div>
+  <div class="drop" id="drop"><b>Add PDF reports</b>Drop the P&amp;L and Grand Summary PDFs here, or click to choose (a Google Sheet .xlsx works too)</div>
+  <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+  <div class="plabel" id="plabel" hidden>Loaded projects</div>
+  <div class="plist" id="plist"></div>
+  <button class="ckbtn" id="ckbtn" hidden>Check P&amp;L vs Grand Summary</button>
+  <div class="dbbox"><div class="plabel">Data file</div><div id="dbstat" class="dbstat"></div>
+    <div class="dbbtns"><button class="btn" id="dbopen" hidden>Open data file…</button><button class="btn" id="dbnew" hidden>New data file…</button></div>
+    <div class="dbbtns"><button class="btn" id="jsonout">Export JSON</button><button class="btn" id="jsonin">Import JSON…</button></div>
+    <input type="file" id="jsonfile" accept="application/json,.json" hidden></div>
+  <div class="gsbox2"><div class="plabel">Google Sheet (P&amp;L)</div>
+    <input class="gsurl" id="gsurl" placeholder="Paste the Google Sheet link" spellcheck="false">
+    <div class="dbbtns"><button class="btn hl" id="gsgo">&#10227; Refresh from Google Sheet</button><button class="btn" id="gsfile">Import .xlsx…</button></div>
+    <div id="gsstat" class="dbstat"></div>
+    <input type="file" id="gsxlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+  <div class="side-foot"><button class="btn" id="clear" hidden>Delete this month</button></div>
+</aside>
+<main id="main"></main>
+<div class="gsd" id="gsdlg" hidden><div id="gsbox"></div></div>
+<div class="gqpop" id="gsqpop" hidden></div>
+
+<script id="embedded" type="application/json"></script>
+<script>/*__EXCELJS__*/</script>
+<script>/*__PDFJS__*/</script>
+<script>/*__ECHARTS__*/</script>
+<script>/*__PDFWORKER__*/</script>
+<script>
+"use strict";
+const KEY = "conmixReports.v1";
+let state = { months:{}, month:null, pl:{}, ex:{}, sel:null, tab:"pl" };
+let messages = [], infos = [];
+/* ---------- months: every report is stored under the month of its report date ---------- */
+const MON = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+function monthKey(v){
+  if (!v) return null;
+  const t = String(v).trim(), m = /^([a-z]{3})[a-z]*[\s\-'.,]+(\d{2}|\d{4})$/i.exec(t);
+  if (m){ const i = MON.indexOf(m[1].toLowerCase()); if (i >= 0){ let y = +m[2]; if (y < 100) y += 2000; return y + "-" + String(i + 1).padStart(2, "0"); } }
+  const d = new Date(t); return isNaN(d) ? null : d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+const monthLabel = k => { if (!k) return ""; const [y, m] = k.split("-"); return MON[+m - 1].replace(/^./, c => c.toUpperCase()) + " " + y; };
+const plMonth = pl => monthKey(pl && pl.date);
+const exMonth = ex => monthKey(ex && ex.info && ex.info.cutoff);
+function useMonth(k){
+  if (!k){ state.month = null; state.pl = {}; state.ex = {}; return; }
+  if (!state.months[k]) state.months[k] = { pl:{}, ex:{} };
+  state.month = k; state.pl = state.months[k].pl; state.ex = state.months[k].ex;
+}
+const touch = () => { if (state.month && state.months[state.month]) state.months[state.month].upd = Date.now(); };
+const monthKeys = () => Object.keys(state.months).sort();
+const monthShort = k => { if (!k) return ""; const [y, m] = k.split("-"); return MON[+m - 1].replace(/^./, c => c.toUpperCase()) + "-" + y.slice(2); };
+// month to compare with: the user's pick, else the latest month before the shown one, else any other month
+function cmpMonth(){
+  const ks = monthKeys().filter(k => k !== state.month && Object.keys(state.months[k].pl || {}).length);
+  if (state.cmp && ks.includes(state.cmp)) return state.cmp;
+  return ks.filter(k => k < state.month).pop() || ks.pop() || null;
+}
+const cmpPicker = (k) => { const ks = monthKeys().filter(x => Object.keys(state.months[x].pl || {}).length);
+  const opt = (sel, skip) => ks.filter(x => x !== skip).slice().reverse().map(x => `<option value="${x}" ${x === sel ? "selected" : ""}>${monthLabel(x)}</option>`).join("");
+  return `<span class="cmpk"><select data-cmpa>${opt(state.month)}</select><span>compared with</span><select data-cmpb>${opt(k, state.month)}</select></span>`; };
+const vSwitch = (attr, cur, a, b) => `<span class="vsw">${[a, b].map(([v, t]) => `<button ${attr}="${v}" class="${cur === v ? "on" : ""}">${t}</button>`).join("")}</span>`;
+// variance cell: sense 1 = higher is better, -1 = higher is worse, 0 = neutral
+function dCell(v, sense, txt, x = ""){
+  if (v == null || !isFinite(v)) return `<td class="v ${x}"></td>`;
+  if (Math.abs(v) < 1e-9 || txt === "0" || /^0\.0+( pp)?$/.test(txt)) return `<td class="v dz ${x}">–</td>`;
+  const k = !sense ? "vn" : (v > 0) === (sense > 0) ? "vu" : "vd";
+  return `<td class="v dl ${k} ${x}"><i>${v > 0 ? "▲" : "▼"}</i>${txt}</td>`;
+}
+function adopt(d){
+  d = d || {};
+  state = { months:{}, month:null, pl:{}, ex:{}, sel:d.sel || null, tab:d.tab || "pl", anb:d.anb, snap:d.snap, pfv:d.pfv, plv:d.plv, cmp:d.cmp, gs:d.gs };
+  if (d.months) state.months = d.months;
+  else if (d.pl || d.ex){ // older single-month data: file it under its report month
+    const k = Object.values(d.pl || {}).map(plMonth).filter(Boolean).sort().pop() || Object.values(d.ex || {}).map(exMonth).filter(Boolean).sort().pop() || monthKey(new Date().toDateString());
+    state.months[k] = { pl:d.pl || {}, ex:d.ex || {} };
+  }
+  useMonth(d.month && state.months[d.month] ? d.month : monthKeys().pop() || null);
+}
+{
+  let emb = null, ls = null;
+  try { const t = document.getElementById("embedded").textContent.trim(); if (t) emb = JSON.parse(t); } catch(e){}
+  try { ls = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  const has = d => d && (d.months || (d.pl && d.ex));
+  if (has(emb) && !(ls && ls.snap === emb.snap)) adopt(emb); else adopt(has(ls) ? ls : null);
+}
+const ser = () => JSON.stringify({ months:state.months, month:state.month, sel:state.sel, tab:state.tab, anb:state.anb, snap:state.snap, pfv:state.pfv, plv:state.plv, cmp:state.cmp, gs:state.gs });
+const save = () => { try { localStorage.setItem(KEY, ser()); } catch(e){} dbSave(); };
+
+/* ---------- data file: one local JSON file holds every month ---------- */
+const DB = { h:null, ok:false, err:"", t:0, saved:null, supported: typeof window.showOpenFilePicker === "function" };
+function idbOpen(){ return new Promise((res, rej) => { const r = indexedDB.open("conmixReports", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function kvGet(k){ try { const db = await idbOpen(); return await new Promise(res => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch(e){ return null; } }
+async function kvSet(k, v){ try { const db = await idbOpen(); await new Promise(res => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = res; t.onerror = res; }); } catch(e){} }
+async function dbWriteNow(){
+  if (!DB.h || !DB.ok) return;
+  try { const w = await DB.h.createWritable(); await w.write(JSON.stringify({ app:"CONMIX Project Reports", format:1, saved:new Date().toISOString(), months:state.months })); await w.close(); DB.err = ""; DB.saved = new Date(); }
+  catch(e){ DB.err = "Could not save to the data file: " + (e.message || e); }
+  dbStatus();
+}
+function dbSave(){ if (!DB.h || !DB.ok) return; clearTimeout(DB.t); DB.t = setTimeout(dbWriteNow, 400); }
+async function dbAttach(h, ask){
+  DB.h = h; DB.err = "";
+  let perm = "denied";
+  try { perm = await h.queryPermission({ mode:"readwrite" }); if (perm !== "granted" && ask) perm = await h.requestPermission({ mode:"readwrite" }); } catch(e){}
+  DB.ok = perm === "granted"; await kvSet("dbHandle", h);
+  if (DB.ok){
+    try {
+      const txt = (await (await h.getFile()).text()).trim(), d = txt ? JSON.parse(txt) : null;
+      mergeMonths(d);
+      try { localStorage.setItem(KEY, ser()); } catch(e){}
+      await dbWriteNow();
+    } catch(e){ DB.err = "Could not read the data file: " + (e.message || e); }
+    render();
+  }
+  dbStatus();
+}
+// merge months from another copy (data file or JSON export): per month, the newer one wins
+function mergeMonths(d){
+  if (!d) return [];
+  let ms = d.months;
+  if (!ms && (d.pl || d.ex)){ const cur = state; adopt(d); ms = state.months; state = cur; }
+  const got = [];
+  for (const [k, v] of Object.entries(ms || {})){ const mine = state.months[k]; if (!mine || (v.upd || 0) >= (mine.upd || 0)){ state.months[k] = v; got.push(k); } }
+  const keep = state.month; useMonth(keep && state.months[keep] ? keep : monthKeys().pop() || null);
+  return got;
+}
+function jsonExport(){
+  const d = new Date(), z = n => String(n).padStart(2, "0");
+  const blob = new Blob([JSON.stringify({ app:"CONMIX Project Reports", format:1, saved:d.toISOString(), months:state.months }, null, 1)], { type:"application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `CONMIX Project Reports Data ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function jsonImport(f){
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || !(d.months || d.pl || d.ex)) throw new Error("this is not a CONMIX Project Reports data file");
+    const got = mergeMonths(d); save(); render();
+    infos = [got.length ? `Imported ${got.map(monthLabel).join(", ")} from ${f.name}.` : `Nothing new in ${f.name} – your months are already up to date.`]; render();
+  } catch(e){ alert("Could not import the JSON file: " + (e.message || e)); }
+}
+function dbStatus(){
+  const el = $("dbstat"); if (!el) return;
+  const t = d => d.toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" });
+  el.innerHTML = !DB.supported ? "Data file needs Chrome or Edge. Data is kept in this browser only."
+    : DB.h && DB.ok ? `<b>${esc(DB.h.name)}</b><br>${DB.err ? `<span class="dberr">${esc(DB.err)}</span>` : DB.saved ? "Saved " + t(DB.saved) : "Connected"} · ${monthKeys().length} month${monthKeys().length === 1 ? "" : "s"}`
+    : DB.h ? `<b>${esc(DB.h.name)}</b><br><button class="btn" data-dbconnect>Reconnect</button>`
+    : "Not connected. Data is kept in this browser only.";
+  $("dbopen").hidden = $("dbnew").hidden = !DB.supported;
+}
+const DB_TYPES = [{ description:"CONMIX Project Reports data", accept:{ "application/json":[".json"] } }];
+async function dbOpen(){ try { const [h] = await window.showOpenFilePicker({ types:DB_TYPES }); await dbAttach(h, true); } catch(e){ if (e.name !== "AbortError") alert("Could not open the data file: " + (e.message || e)); } }
+async function dbNew(){ try { const h = await window.showSaveFilePicker({ suggestedName:"CONMIX Project Reports Data.json", types:DB_TYPES }); DB.h = h; DB.ok = true; await kvSet("dbHandle", h); await dbWriteNow(); render(); } catch(e){ if (e.name !== "AbortError") alert("Could not create the data file: " + (e.message || e)); } }
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function num(s){
+  if (s == null) return NaN;
+  let t = String(s).trim(); if (t === "-" || t === "–") return 0;
+  const neg = /^\(.*\)/.test(t) || /^-/.test(t);
+  t = t.replace(/[^0-9.]/g,""); if (!t) return NaN;
+  const v = parseFloat(t); return neg ? -v : v;
+}
+const isNeg = s => { const v = num(s); return !isNaN(v) && v < 0; };
+const VALUE_RE = /^\(?-?[\d,]*\.?\d+\)?\s*(%|M|m3|m2|ton|kg\/m3|m3\/m2)?$/i;
+const isValue = s => VALUE_RE.test(s) || /^[A-Za-z]{3}-\d{2}$/.test(s) || /^[-–]$/.test(s);
+const isNoise = s => !/\s/.test(s) && !isValue(s) && /^[()A-Za-z0-9.\/*]+$/.test(s) && /[\/()]/.test(s) && s.length <= 18;
+
+/* ---------- PDF text extraction ---------- */
+async function extractItems(buf){
+  const doc = await pdfjsLib.getDocument({ data:new Uint8Array(buf), useWorkerFetch:false, isEvalSupported:false }).promise;
+  const items = [];
+  for (let p = 1; p <= doc.numPages; p++){
+    const page = await doc.getPage(p);
+    const vp = page.getViewport({ scale:1 });
+    const tc = await page.getTextContent();
+    for (const it of tc.items){
+      const s = (it.str||"").replace(/\s+/g," ").trim(); if (!s) continue;
+      const [x, y] = pdfjsLib.Util.transform(vp.transform, it.transform).slice(4);
+      items.push({ s, x, y: y + (p-1)*5000, w: it.width || 0 });
+    }
+  }
+  return items;
+}
+function toRows(items, tol){
+  const sorted = [...items].sort((a,b) => a.y - b.y || a.x - b.x);
+  const rows = []; let cur = null;
+  for (const it of sorted){
+    if (!cur || it.y - cur.y > tol){ cur = { y: it.y, items: [] }; rows.push(cur); }
+    cur.items.push(it);
+  }
+  rows.forEach(r => r.items.sort((a,b) => a.x - b.x));
+  return rows;
+}
+
+/* ---------- P&L parser (CONMIX "Project P / L": label | previous month | this month | variance) ---------- */
+function parsePL(items){
+  const dd = items.find(i => /^data date$/i.test(i.s)) || items.find(i => /^report date$/i.test(i.s));
+  if (!dd) return { name: "", client: "", date: "", rows: [] };
+  const lx = dd.x + 6, ctr = i => i.x + i.w / 2;
+  const labs = items.filter(i => i.x <= lx && i.y >= dd.y - 2 && /[a-z]/i.test(i.s)).sort((a, b) => a.y - b.y);
+  const si = labs.findIndex(l => /^expected project status/i.test(l.s)); if (si >= 0) labs.length = si + 1;
+  // month columns from the Data Date row: one date per month, the variance column follows at the same spacing
+  const hd = items.filter(i => i.x > lx && Math.abs(i.y - dd.y) <= 4).sort((a, b) => a.x - b.x).map(ctr);
+  const cols = hd.length > 1 ? [hd[0], hd[1], 2 * hd[1] - hd[0]] : hd, cur = hd.length > 1 ? 1 : 0;
+  const last = labs[labs.length - 1];
+  const cells = labs.map(() => cols.map(() => []));
+  for (const v of items){
+    if (v.x <= lx || v.y < dd.y - 4 || v.y > last.y + 6 || !cols.length) continue;
+    // a value belongs to the label on its line, else (a wrapped cell) to the next label below it
+    let k = -1, best = 4.5;
+    labs.forEach((l, i) => { const d = Math.abs(l.y - v.y); if (d <= best){ best = d; k = i; } });
+    if (k < 0) k = labs.findIndex(l => l.y > v.y && l.y - v.y < 30);
+    if (k < 0) continue;
+    let c = 0; cols.forEach((x, i) => { if (Math.abs(ctr(v) - x) < Math.abs(ctr(v) - cols[c])) c = i; });
+    cells[k][c].push(v);
+  }
+  const join = a => a.sort((p, q) => p.y - q.y || p.x - q.x).map(i => i.s).join(" ").replace(/\s+/g, " ").trim();
+  const rows = labs.map((l, k) => {
+    const r = { label: l === dd ? "Report Date" : l.s.replace(/\s+/g, " ").trim(), value: join(cells[k][cur] || []) };
+    if (cur) r.prev = join(cells[k][0]);
+    return r;
+  });
+  const get = re => (rows.find(r => re.test(r.label)) || {}).value || "";
+  return { name: get(/^project name/i), client: get(/^client/i), date: get(/^report date/i), rows };
+}
+const plGet = (pl, re) => (pl.rows.find(r => re.test(r.label)) || {}).value || "";
+const plLabel = l => l === "Report Date" ? "Data Date" : l;
+
+/* ---------- Grand Summary parser (CONMIX "Cost Report Grand Summary", A- Budget Versus Actual) ---------- */
+const GS_COLS = [["pre", /^prelim/i], ["bac", /^bac$/i], ["eac", /^eac$/i], ["vac", /^vac$/i], ["fi", /^forecasting( indi[c]?tor)?$/i],
+  ["ev", /^(ev|bcwp)$/i], ["ac", /^ac$/i], ["cv", /^cv$/i], ["ti", /^to date/i], ["pkg", /^package$/i]];
+function parseGS(items){
+  const cc = items.find(i => /^cost code$/i.test(i.s));
+  if (!cc) throw new Error("could not find the Cost Code / Package table");
+  const band = items.filter(i => Math.abs(i.y - cc.y) <= 14), ctr = i => i.x + i.w / 2;
+  const cols = GS_COLS.map(([k, re]) => { const h = band.find(i => re.test(i.s)); return h ? { k, c: ctr(h), h } : null; }).filter(Boolean);
+  const evh = (cols.find(c => c.k === "ev") || {}).h;
+  const codeMax = cc.x + cc.w + 10;
+  const tot = items.filter(i => /^total$/i.test(i.s) && i.y > cc.y).sort((a, b) => a.y - b.y)[0];
+  const body = items.filter(i => i.y > cc.y + 12 && (!tot || i.y <= tot.y + 4));
+  const rows = [];
+  for (const r of toRows(body, 4)){
+    const code = [], cell = {};
+    for (const it of r.items){
+      if (it.x < codeMax){ code.push(it.s); continue; }
+      let b = null; for (const c of cols) if (!b || Math.abs(ctr(it) - c.c) < Math.abs(ctr(it) - b.c)) b = c;
+      (cell[b.k] = cell[b.k] || []).push(it.s);
+    }
+    const g = k => (cell[k] || []).join(" ").replace(/\s+/g, " ").trim();
+    const name = g("pkg"), cd = code.join(" ").trim();
+    const v = {}; for (const [k] of GS_COLS) if (k !== "pkg") v[k] = g(k);
+    const hasV = Object.values(v).some(Boolean);
+    if (!name && !cd && !hasV) continue;
+    if (!hasV && !cd && rows.length && !/^total$/i.test(name)){ rows[rows.length - 1].name += " " + name; continue; } // wrapped package name
+    const sec = /^(direct|indirect|sponsorship)$/i, isSec = sec.test(cd) || (!cd && sec.test(name));
+    const type = /^total$/i.test(name) ? "tot" : isSec ? "sec" : !cd ? "sub" : "pk";
+    if (isSec && v.pre === "-" && !v.bac) v.pre = "";
+    rows.push({ type, code: cd || (isSec ? name : ""), name, v });
+  }
+  // header boxes: the value sits right of its label, on the same line or just below
+  const near = (re, xmax) => {
+    const l = items.find(i => re.test(i.s)); if (!l) return "";
+    const c = items.filter(i => i !== l && i.x > l.x + l.w + 2 && i.x < xmax && Math.abs(i.y - l.y) <= 9 && !/grand summary/i.test(i.s))
+                   .sort((a, b) => Math.abs(a.y - l.y) - Math.abs(b.y - l.y) || a.x - b.x)[0];
+    return c ? c.s : "";
+  };
+  const mid = (cols.find(c => c.k === "bac") || { c: 450 }).c;
+  const info = { project: near(/^project$/i, mid), cutoff: near(/^cut ?off date$/i, mid),
+    start: near(/^project start date$/i, 1e4), finish: near(/^expected finish$/i, 1e4), contract: near(/^contract value$/i, 1e4) };
+  return { kind: "gs", name: info.project, info, ev: evh ? evh.s.toUpperCase() : "EV", rows };
+}
+const gsTotal = ex => (ex && ex.rows || []).find(r => r.type === "tot");
+const gsSec = (ex, re) => (ex && ex.rows || []).find(r => r.type === "sec" && re.test(r.code));
+
+/* ---------- loading ---------- */
+async function loadBuffers(files){
+  messages = []; infos = [];
+  for (const f of files){
+    try {
+      const items = await extractItems(f.buf);
+      const text = items.map(i => i.s).join(" ");
+      if (/Cost Report Grand Summary/i.test(text) || (/Cost Code/i.test(text) && /Package/i.test(text) && /\bVAC\b/.test(text))){
+        const ex = parseGS(items);
+        if (!ex.name) ex.name = f.name.replace(/\.pdf$/i,"");
+        useMonth(exMonth(ex) || state.month || monthKey(new Date().toDateString()));
+        ex.file = f.name; ex.link = (state.ex[ex.name] || {}).link || null;
+        state.ex[ex.name] = ex; touch();
+        const p = projects().find(p => p.ex === ex); if (p) state.sel = p.key;
+      } else if (/Project P\s*\/\s*L/i.test(text) || /EAC Gross Profit/i.test(text)){
+        const pl = parsePL(items);
+        if (!pl.name) throw new Error("could not find the Project Name");
+        pl.file = f.name; useMonth(plMonth(pl) || state.month || monthKey(new Date().toDateString())); state.pl[pl.name] = pl; state.sel = pl.name; touch();
+      } else throw new Error("not recognised as a P&L or Grand Summary report");
+    } catch(e){ messages.push(`${f.name}: ${e.message || e}`); }
+  }
+  save(); render();
+}
+window.loadBuffers = loadBuffers;
+async function loadFiles(list){
+  const files = [];
+  for (const f of list){
+    if (/\.pdf$/i.test(f.name)) files.push({ name: f.name, buf: await f.arrayBuffer() });
+    else if (/\.xlsx$/i.test(f.name) && $("gsdlg")) return gsOpen(() => f.arrayBuffer(), f.name, false);
+  }
+  if (files.length) await loadBuffers(files);
+}
+
+const GSI = `<svg class="gsi" viewBox="0 0 16 20" width="11" height="14" aria-hidden="true"><path d="M2 0h8l6 6v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z" fill="#0F9D58"/><path d="M10 0l6 6h-4a2 2 0 0 1-2-2z" fill="#87CEAC"/><rect x="3.5" y="9" width="9" height="7" rx=".6" fill="#fff"/><path d="M3.5 11.5h9M3.5 14h9M7 9v7" stroke="#0F9D58" stroke-width="1"/></svg>`;
+/* ---------- Google Sheet: one tab per month (dd.mm.yyyy), one column per project ---------- */
+const GS_LABELS = ["Report Date","Client","Project Name","Contractual Project Start Date","Contractual Finish Date (Original)","Expected Finish Date","Original Project Contract value With VAT","Original Project Contract value Without VAT (A)","Total Baseline Budget","Baseline Budget Direct","Baseline Budget In-Direct","Baseline Sponsorship","Baseline Sponsorship (%)","Baseline Budgeted Gross Profit","Baseline Budgeted Gross Profit %","Estimated Current Project Value Including VAT","Estimated Current Project Value Without VAT (B)","Current Estimate (A) / Original Contract (B) (%)","Total Current Budget","Current Budget Direct","Current Budget In-Direct","Current Budget Sponsorship","Current Budgeted Gross Profit","Earned Value (Selling Price)","Earned Value (Selling Price) - Without VAT (C)","Progress Till Date (C/B)","Actual Cost (PC) - (E) Excluding Sponsorship","Actual Direct Cost (02)","Actual In-Direct Cost (01)","Elapsed Project Time (Month)","Actual Agv. Indirect / Month","BCWP (Budget) Excluding Sponsorship.","Current CPI","Estimate at Completion (EAC) - Without Sponsorship","Estimate at Completion (EAC) Direct","Estimate at Completion (EAC) In-Direct","Estimate at Completion (EAC) Sponsorship","Cost to complete (CTC) Direct","Cost to complete (CTC) In-Direct","Remaining Duration To finish (Month)","EAC Gross Profit","Profit variance in baseline budget","Profit Variance in current Budget","EAC Gross Profit %","Fixed Assets (Actual)","Risk Contingency (Budget)","Expected Project Status @ Completion","Current Budgeted Gross Profit %"];
+const GS_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const GS_TAB = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/;
+const gsLK = s => norm(String(s).replace(/\(including contingency\)/i, "").replace(/%/g, " pct "));
+let GS = null; // the open refresh dialog
+function gsCell(c){
+  let v = c.value;
+  if (v && typeof v === "object" && !(v instanceof Date)){
+    if ("result" in v) v = v.result; else if (v.richText) v = v.richText.map(t => t.text).join(""); else if ("text" in v) v = v.text; else v = null;
+    if (v && typeof v === "object" && !(v instanceof Date)) v = null; // formula errors
+  }
+  if (typeof v === "string"){ v = v.trim(); if (!v) v = null; }
+  return v ?? null;
+}
+const gsRnd = (v, d) => { const p = 10 ** d; let r = Math.sign(v) * Math.round(Math.abs(v) * p + 1e-7) / p; if (r === 0) r = 0;
+  return r.toLocaleString("en-US", { minimumFractionDigits:d, maximumFractionDigits:d }); };
+const gsDay = d => String(d.getUTCDate()).padStart(2, "0") + " " + GS_MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+// the sheet holds raw numbers – show them exactly like the P&L PDF
+function gsFmt(label, v, fmt){
+  if (v == null) return "";
+  if (/(start|finish|report) date/i.test(label)){
+    const d = v instanceof Date ? v : typeof v === "number" ? new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5) : null;
+    return d && !isNaN(d) ? gsDay(d) : String(v);
+  }
+  if (typeof v !== "number") return String(v);
+  fmt = String(fmt || "");
+  if (/%/.test(label) || /%/.test(fmt)){ const m = /0\.(0+)%/.exec(fmt); return gsRnd(v * 100, m ? m[1].length : /0%/.test(fmt) ? 0 : 2) + "%"; }
+  if (/current cpi|\(month\)/i.test(label)) return gsRnd(v, 2);
+  return gsRnd(v, 0);
+}
+function gsTabs(wb){
+  return wb.worksheets.map(ws => { const name = ws.name.trim(), m = GS_TAB.exec(name);
+    const d = m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])) : null;
+    return { ws, name, hidden: ws.state && ws.state !== "visible", key: d ? d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") : null, date: d ? gsDay(d) : "" };
+  });
+}
+function gsParse(t){
+  if (t.data) return t.data;
+  const ws = t.ws, rowOf = {}; let hr = 0;
+  for (let r = 1; r <= Math.min(ws.rowCount, 250); r++){
+    const l = gsCell(ws.getRow(r).getCell(2)); if (typeof l !== "string") continue;
+    const k = gsLK(l); if (k === "project name" && !hr) hr = r;
+    if (!(k in rowOf)) rowOf[k] = r;
+  }
+  if (!hr) return t.data = { err:"no “Project Name” row in column B", cols:[] };
+  const hrow = ws.getRow(hr), cols = [], maxC = Math.max(ws.columnCount || 0, hrow.cellCount || 0);
+  for (let c = 3; c <= maxC; c++){
+    const nm = gsCell(hrow.getCell(c)); if (nm == null) continue;
+    const name = String(nm).replace(/\s+/g, " ").trim(); if (!name) continue;
+    const letter = ws.getColumn(c).letter, raw = {}, at = {}, rows = [];
+    for (const L of GS_LABELS){
+      if (L === "Report Date"){ rows.push({ label:L, value:t.date }); continue; }
+      const r = rowOf[gsLK(L)]; if (!r) continue;
+      const cell = ws.getRow(r).getCell(c), v = gsCell(cell);
+      raw[L] = v instanceof Date ? v.getTime() : v; at[L] = r;
+      rows.push({ label:L, value: L === "Project Name" ? name : gsFmt(L, v, cell.numFmt) });
+    }
+    const client = (rows.find(r => r.label === "Client") || {}).value || "";
+    cols.push({ name, letter, raw, at, pl:{ name, client, date:t.date, rows, file:`Google Sheet · tab ${t.name} · column ${letter}`, src:{ tab:t.name, col:letter } } });
+  }
+  return t.data = { hr, cols };
+}
+const gsFind = (obj, name) => { const k = Object.keys(obj || {}).find(n => norm(n) === norm(name)); return k ? obj[k] : null; };
+const gsSame = (a, b, raw) => { a = String(a ?? "").trim(); b = String(b ?? "").trim(); if (a === b) return true;
+  if (/[a-z]{3}/i.test(a) && /[a-z]{3}/i.test(b)){ const x = new Date(a), y = new Date(b); return !isNaN(x) && !isNaN(y) && +x === +y; }
+  // the PDF shows rounded figures: equal when the sheet value rounds to what the PDF shows
+  const x = num(a), y = num(b); if (isNaN(x) || isNaN(y)) return false;
+  const dec = t => (/\.(\d+)/.exec(t) || ["", ""])[1].length, d = Math.min(dec(a), dec(b));
+  return Math.abs(x - y) <= 0.5 * 10 ** -d + 1e-9; };
+function gsModel(){
+  const V = GS.tabs.find(t => t.name === GS.v), N = GS.tabs.find(t => t.name === GS.n);
+  const known = new Set(); for (const m of Object.values(state.months)) for (const n of Object.keys(m.pl || {})) known.add(norm(n));
+  const P = N ? GS.tabs.filter(t => t.key && t.key < N.key).sort((a, b) => a.key < b.key ? -1 : 1).pop() : null;
+  const ver = [], neu = [];
+  if (V){ const vm = (state.months[V.key] || {}).pl || {};
+    for (const c of gsParse(V).cols){ if (!known.has(norm(c.name))) continue;
+      const app = gsFind(vm, c.name);
+      if (!app){ ver.push({ c, kind:"miss", ch: GS.ch.v[c.name] || "skip" }); continue; }
+      const diffs = c.pl.rows.filter(r => !/^(report date|project name)$/i.test(r.label)).map(r => ({ label:r.label, a:(app.rows.find(x => x.label === r.label) || {}).value, b:r.value, row:c.at[r.label] }))
+        .filter(d => d.a != null && !gsSame(d.a, d.b, c.raw[d.label]));
+      const tk = (GS.rows || {})[c.name] || {}, nt = diffs.filter(d => tk[d.label]).length;
+      ver.push({ c, app, diffs, tk, kind: diffs.length ? "diff" : "ok", ch: !nt ? "keep" : nt === diffs.length ? "use" : "mix", nt });
+    } }
+  if (N){ const nm = (state.months[N.key] || {}).pl || {}, pc = P ? gsParse(P).cols : [], pm = P ? (state.months[P.key] || {}).pl || {} : {};
+    for (const c of gsParse(N).cols){
+      const app = gsFind(nm, c.name), prev = pc.find(x => norm(x.name) === norm(c.name)), kn = known.has(norm(c.name));
+      let st, def;
+      if (!prev){ st = "new"; def = "f"; }
+      else { const n = GS_LABELS.filter(L => L !== "Report Date" && c.raw[L] !== prev.raw[L]).length, ac = "Actual Cost (PC) - (E) Excluding Sponsorship";
+        if (!n){ st = "same"; def = "s"; } else if (n < 5 || c.raw[ac] === prev.raw[ac]){ st = "part"; def = "o"; } else { st = "upd"; def = "f"; }
+        c.n = n; }
+      // not filled yet when it still equals last month's P&L in the app (e.g. the PDF)
+      const pa = gsFind(pm, c.name);
+      if (pa && st !== "same" && c.pl.rows.every(r => /^(report date|project name)$/i.test(r.label) || !pa.rows.find(x => x.label === r.label) || gsSame(pa.rows.find(x => x.label === r.label).value, r.value, c.raw[r.label]))){ st = "samepdf"; def = "s"; }
+      if (app && !app.src){ st = "pdf"; def = "s"; }
+      const other = !kn && !!prev;
+      if (other) def = "s";
+      neu.push({ c, app, st, other, ch: GS.ch.n[c.name] || def });
+    } }
+  return { V, N, P, ver, neu };
+}
+const GS_ST = { new:["nw","New project"], same:["gr","Same as previous tab – not filled yet"], samepdf:["gr","Same as last month's P&L in the app – not filled yet"], part:["wa","Partly updated"], upd:["ok","Updated"], pdf:["gr","PDF already in the app"] };
+function gsRender(){
+  const el = $("gsdlg"); if (!el) return;
+  if (!GS){ el.hidden = true; return; }
+  el.hidden = false;
+  const head = sub => `<div class="gsh"><div><div class="gst">${GSI.replace('width="11" height="14"', 'width="15" height="19"')}Refresh from Google Sheet ${GS.live ? `<span class="gslive">LIVE</span>` : ""}</div><div class="gsf">${sub}</div></div><button class="gsx" data-gsx title="Close">&times;</button></div>`;
+  if (GS.busy || GS.err){ $("gsbox").innerHTML = head(esc(GS.src || "")) + `<div class="gssec gsmsg">${GS.err ? `<b>Could not read the Google Sheet</b><br>${GS.err}` : `<span class="gsspin"></span>Reading the Google Sheet…`}</div>`
+    + (GS.err ? `<div class="gsft"><button class="gsb2" data-gsx>Close</button></div>` : ""); return; }
+  const M = gsModel(), t = d => new Date(d).toLocaleString("en-GB", { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
+  const dates = GS.tabs.filter(x => x.key).sort((a, b) => a.key < b.key ? -1 : 1);
+  const vis = GS.tabs.filter(x => !x.hidden || x.name === GS.v || x.name === GS.n), nh = GS.tabs.length - vis.length;
+  const strip = `<div class="gstabs"><span class="gslb">Google Sheet tabs</span>${nh ? `<span class="gstb more">+${nh} hidden</span>` : ""}${vis.map(x => {
+    const u = x.name === GS.v ? "Verify · " + monthLabel(x.key) : x.name === GS.n ? "New · " + monthLabel(x.key) : "";
+    return `<span class="gstb ${u ? "use" : ""} ${x.key ? "" : "ig"}" title="${x.key ? esc(x.name) : "Not a month tab – not used"}">${u ? `<small>${u}</small>` : ""}${esc(x.name)}</span>`; }).join("")}</div>`;
+  const pick = (which, cur) => `<select class="gspk" data-gstab="${which}">${dates.slice().reverse().map(x => `<option value="${esc(x.name)}" ${x.name === cur ? "selected" : ""}>${esc(x.name)}${x.hidden ? " (hidden)" : ""}</option>`).join("")}</select>`;
+  const src = (tb, which) => { const d = tb ? gsParse(tb) : null; return `<span class="gssrc">Tab ${pick(which, tb && tb.name)}${d && d.hr ? ` · Project Name row ${d.hr} · ${d.cols.length} columns` : d && d.err ? ` · <b class="gsbad">${esc(d.err)}</b>` : ""}</span>`; };
+  const seg = (k, which, cur, opts) => `<span class="gsseg">${opts.map(([v, l]) => `<button data-gsch="${which}" data-k="${esc(k)}" data-v="${v}" class="${cur === v ? "on k" + v : ""}">${l}</button>`).join("")}</span>`;
+  const cell = s => `<span class="gscell">${esc(s)}</span>`;
+  // 1 · verify
+  const okN = M.ver.filter(x => x.kind === "ok").length, dfN = M.ver.filter(x => x.kind === "diff").length, msN = M.ver.filter(x => x.kind === "miss").length;
+  const sec1 = M.V ? `<div class="gssec"><h4>1 · ${monthLabel(M.V.key)} – verify against the app ${okN ? `<span class="gsp ok">${okN} match</span>` : ""}${dfN ? `<span class="gsp bad">${dfN} differ${dfN > 1 ? "" : "s"}</span>` : ""}${msN ? `<span class="gsp gr">${msN} not in the app</span>` : ""}${src(M.V, "v")}</h4>
+    <div class="gssub">Each row of the Google Sheet is compared with the ${monthLabel(M.V.key)} P&amp;L already in the app. Nothing changes unless you choose it.</div>
+    ${M.ver.length ? `<div class="gsvg">${M.ver.filter(x => x.kind === "ok").map(x => `<span title="${esc(M.V.name)} · column ${x.c.letter}"><i class="gsok">✓</i>${esc(x.c.name)}</span>`).join("")}</div>
+    ${M.ver.filter(x => x.kind === "diff").map(x => `<div class="gsdiff"><table><tr><th>${esc(x.c.name)} · ${x.diffs.length} row${x.diffs.length > 1 ? "s" : ""} differ</th><th>Cell</th><th class="r">In the app${x.app.src ? " (Google Sheet)" : " (PDF)"}</th><th class="r">${GSI}Google Sheet</th><th class="c" title="Tick the rows to take from the Google Sheet">${GSI}Use</th></tr>
+      ${x.diffs.slice(0, GS.all && GS.all[x.c.name] ? 99 : 6).map(d => `<tr class="${x.tk[d.label] ? "tk" : ""}"><td>${esc(d.label)}</td><td>${cell(M.V.name + "!" + x.c.letter + d.row)}</td><td class="r">${esc(d.a)}</td><td class="r"><b>${esc(d.b)}</b></td><td class="c"><button class="gstk ${x.tk[d.label] ? "on" : ""}" data-gstk="${esc(x.c.name)}" data-l="${esc(d.label)}" title="Take this row from the Google Sheet">✓</button></td></tr>`).join("")}
+      ${x.diffs.length > 6 && !(GS.all && GS.all[x.c.name]) ? `<tr><td colspan="5"><button class="gslink" data-gsall="${esc(x.c.name)}">Show all ${x.diffs.length} rows</button></td></tr>` : ""}
+      <tr><td colspan="5">${seg(x.c.name, "vr", x.ch, [["keep", "Keep the app's data"], ["use", GSI + "Use the Google Sheet (all rows)"]])}${x.ch === "mix" ? ` <span class="gsp ok" style="margin-left:8px">${x.nt} of ${x.diffs.length} rows from the Google Sheet</span>` : ""}</td></tr></table></div>`).join("")}
+    ${M.ver.filter(x => x.kind === "miss").map(x => `<div class="gsmiss"><span><b>${esc(x.c.name)}</b> – no ${monthLabel(M.V.key)} P&amp;L in the app · column ${cell(x.c.letter)}</span>${seg(x.c.name, "v", x.ch, [["skip", "Skip"], ["add", "Add from Google Sheet"]])}</div>`).join("")}`
+    : `<div class="gssub">None of your projects are in this tab.</div>`}</div>` : "";
+  // 2 · new month
+  const row = x => { const [k, l] = GS_ST[x.st]; const c = x.c, pv = M.P && gsParse(M.P).cols.find(y => norm(y.name) === norm(c.name));
+    const g = p => p ? num(plGet(p, /^eac gross profit$/i)) : NaN, a = g(pv && pv.pl), b = g(c.pl), f = v => isNaN(v) ? "–" : gsRnd(v, 0);
+    return `<tr class="${x.ch === "s" ? "skip" : ""}"><td><b>${esc(c.name)}</b></td><td>${cell(c.letter)}</td><td><span class="gsp ${k}">${l}${x.st === "upd" || x.st === "part" ? ` · ${c.n} row${c.n > 1 ? "s" : ""}` : ""}</span></td>
+      <td class="r">${f(a)}</td><td class="r ${isNaN(a) || isNaN(b) || x.ch === "s" ? "" : b > a ? "gsup" : b < a ? "gsdn" : ""}">${f(b)}</td><td class="r">${esc(plGet(c.pl, /^progress till date/i))}</td><td class="r">${esc(plGet(c.pl, /^current cpi/i))}</td>
+      <td>${seg(c.name, "n", x.ch, [["f", "Final"], ["o", "Ongoing"], ["s", "Skip"]])}</td></tr>`; };
+  const main = M.neu.filter(x => !x.other), oth = M.neu.filter(x => x.other);
+  const th = `<tr><th>Project</th><th>Column</th><th>In the Google Sheet</th><th class="r">EAC GP ${M.P ? esc(monthShort(M.P.key)) : "prev."}</th><th class="r">EAC GP ${M.N ? esc(monthShort(M.N.key)) : ""}</th><th class="r">Progress</th><th class="r">CPI</th><th>Include as</th></tr>`;
+  const sec2 = M.N ? `<div class="gssec"><h4>2 · ${monthLabel(M.N.key)} – what goes into the tool${src(M.N, "n")}</h4>
+    <div class="gssub">Pre-set from the Google Sheet${M.P ? ` (compared with tab ${esc(M.P.name)})` : ""}: <b>Updated</b> → Final · <b>Partly updated</b> → Ongoing · <b>Same as previous tab</b> (not filled yet) → Skip. You decide.</div>
+    <table class="gsoc">${th}${main.map(row).join("")}
+    ${oth.length ? `<tr class="gsgrp"><td colspan="8"><button class="gslink" data-gsmore>${GS.more ? "▾" : "▸"} ${oth.length} other column${oth.length > 1 ? "s" : ""} in the Google Sheet (parts of projects, not in your reports)</button></td></tr>${GS.more ? oth.map(row).join("") : ""}` : ""}</table></div>` : "";
+  const cnt = v => M.neu.filter(x => x.ch === v).length, vu = M.ver.filter(x => x.ch === "use" || x.ch === "add" || x.ch === "mix").length;
+  $("gsbox").innerHTML = head(`${esc(GS.src)} · read ${t(GS.at)}`) + strip + `<div class="gsbody">${sec1}${sec2}</div>
+    <div class="gsft"><span class="gssum">${M.N ? `<b>${monthLabel(M.N.key)}:</b> ${cnt("f")} Final · ${cnt("o")} Ongoing (draft) · ${main.filter(x => x.ch === "s").length} Skipped` : ""}${M.V ? ` &nbsp;·&nbsp; <b>${monthLabel(M.V.key)}:</b> ${vu ? vu + " taken from the Google Sheet" : "app data kept"}` : ""}</span>
+    <button class="gsb2" data-gsx>Cancel</button><button class="gsb1" data-gsgo ${cnt("f") + cnt("o") + vu ? "" : "disabled"}>Update the tool</button></div>`;
+}
+function gsApply(){
+  const M = gsModel(), at = Date.now(), put = (k, pl, draft) => {
+    if (!state.months[k]) state.months[k] = { pl:{}, ex:{} };
+    const m = state.months[k], old = gsFind(m.pl, pl.name); if (old) delete m.pl[old.name];
+    m.pl[pl.name] = Object.assign(JSON.parse(JSON.stringify(pl)), { draft: !!draft, src: Object.assign({}, pl.src, { read:at }) }); m.upd = at; };
+  let vN = 0; const fin = [], dr = [], wait = [];
+  if (M.V) for (const x of M.ver){
+    if (x.ch === "use" || x.ch === "add"){ put(M.V.key, x.c.pl, false); vN++; }
+    else if (x.ch === "mix"){ // only the ticked rows come from the Google Sheet, the rest stays as in the app
+      const pl = x.app, ls = x.diffs.filter(d => x.tk[d.label]).map(d => d.label);
+      for (const l of ls){ const r = pl.rows.find(q => q.label === l), v = x.c.pl.rows.find(q => q.label === l).value; if (r) r.value = v; }
+      pl.gsRows = { tab:M.V.name, col:x.c.letter, rows:[...new Set((pl.gsRows && pl.gsRows.tab === M.V.name ? pl.gsRows.rows : []).concat(ls))], read:at };
+      state.months[M.V.key].upd = at; vN++;
+    } }
+  if (M.N) for (const x of M.neu){ if (x.ch === "f"){ put(M.N.key, x.c.pl, false); fin.push(x.c.name); } else if (x.ch === "o"){ put(M.N.key, x.c.pl, true); dr.push(x.c.name); } else if (!x.other && x.st !== "pdf") wait.push(x.c.name); }
+  state.gs = Object.assign(state.gs || {}, { last:{ at, month: M.N && M.N.key, drafts: dr.length, waiting: wait.length } });
+  if (M.N) gsSeen(M.N, null);
+  if (M.N) useMonth(M.N.key);
+  messages = []; infos = [`Updated from the Google Sheet (tab ${M.N ? M.N.name : ""}): ${fin.length} final${dr.length ? ", " + dr.length + " ongoing as draft (" + dr.join(", ") + ")" : ""}${wait.length ? ", " + wait.length + " skipped (" + wait.join(", ") + ")" : ""}${M.V ? ` · ${monthLabel(M.V.key)}: ${vN ? vN + " taken from the Google Sheet" : "verified, app data kept"}` : ""}.`];
+  GS = null; save(); gsRender(); setEdit(false); render();
+}
+async function gsOpen(getBuf, src, live){
+  GS = { busy:true, src, live, ch:{ v:{}, n:{} } }; gsRender();
+  try {
+    const buf = await getBuf(), wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf);
+    const tabs = gsTabs(wb), ds = tabs.filter(t => t.key).sort((a, b) => a.key < b.key ? -1 : 1);
+    if (!ds.length) throw new Error("No month tabs found. Tabs must be named like 31.10.2026.");
+    const n = ds[ds.length - 1], v = ds.filter(t => t.key < n.key).pop();
+    Object.assign(GS, { busy:false, tabs, n:n.name, v:v ? v.name : null, at:Date.now() });
+  } catch(e){ GS.busy = false; GS.err = esc(e.message || e); }
+  gsRender();
+}
+const gsId = u => { const m = /\/d\/([\w-]{20,})/.exec(u || "") || /^([\w-]{25,})$/.exec((u || "").trim()); return m ? m[1] : null; };
+function gsRefresh(){
+  const u = ($("gsurl").value || "").trim(), id = gsId(u);
+  if (!id){ alert("Paste the Google Sheet link first (it looks like https://docs.google.com/spreadsheets/d/…)."); return; }
+  state.gs = Object.assign(state.gs || {}, { url:u }); save();
+  gsOpen(async () => {
+    if (location.protocol === "file:") throw new Error("Google does not let a file opened from your computer read the Google Sheet.<br>Open the online version of the app (GitHub Pages) and refresh there – it saves to the same data file – or download the Google Sheet as .xlsx (File → Download → Microsoft Excel) and use <b>Import .xlsx…</b>.");
+    let r; try { r = await fetch("https://docs.google.com/spreadsheets/d/" + id + "/export?format=xlsx", { cache:"no-store" }); }
+    catch(e){ throw new Error("No connection to Google, or the Google Sheet is not shared as “Anyone with the link”."); }
+    if (!r.ok) throw new Error(r.status === 404 ? "Google Sheet not found – check the link." : "Google answered " + r.status + ". Make sure the Google Sheet is shared as “Anyone with the link can view”.");
+    const b = await r.arrayBuffer(); if (new Uint8Array(b.slice(0, 2))[0] !== 0x50) throw new Error("Google did not send the file (it may need you to sign in). Share it as “Anyone with the link can view”.");
+    return b;
+  }, "Google Sheet", true);
+}
+function gsStatus(){
+  const q = $("gsq"); if (q){ q.hidden = !(state.gs && gsId(state.gs.url)) || !$("gsdlg");
+    const L = state.gs && state.gs.last; q.title = "Refresh from Google Sheet" + (L ? " · last read " + new Date(L.at).toLocaleString("en-GB", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }) : ""); }
+  const el = $("gsstat"); if (!el) return; const L = state.gs && state.gs.last;
+  if ($("gsurl") && document.activeElement !== $("gsurl")) $("gsurl").value = (state.gs && state.gs.url) || "";
+  el.textContent = L ? `Last refresh: ${new Date(L.at).toLocaleString("en-GB", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" })}${L.month ? ` · ${monthLabel(L.month)}: ${L.drafts} draft, ${L.waiting} waiting` : ""}` : "Paste the sheet link once, then refresh whenever the team updates it.";
+}
+
+/* ---------- quick refresh (toolbar icon): read the Google Sheet, update what came from it, ask only when needed ---------- */
+let GQ = null; // { st:"busy"|"toast"|"pop", ... }
+async function gsFetch(id){
+  if (location.protocol === "file:") throw new Error("Google does not let a file opened from your computer read the Google Sheet. Open the online version of the app (GitHub Pages) – it saves to the same data file.");
+  let r; try { r = await fetch("https://docs.google.com/spreadsheets/d/" + id + "/export?format=xlsx", { cache:"no-store" }); }
+  catch(e){ throw new Error("No connection to Google, or the Google Sheet is not shared as “Anyone with the link”."); }
+  if (!r.ok) throw new Error(r.status === 404 ? "Google Sheet not found – check the link." : "Google answered " + r.status + ". Make sure the Google Sheet is shared as “Anyone with the link can view”.");
+  const b = await r.arrayBuffer(); if (new Uint8Array(b.slice(0, 2))[0] !== 0x50) throw new Error("Google did not send the file (it may need you to sign in). Share it as “Anyone with the link can view”.");
+  return b;
+}
+const gsSig = c => JSON.stringify(c.raw);
+function gsPut(k, pl, draft, at){
+  if (!state.months[k]) state.months[k] = { pl:{}, ex:{} };
+  const m = state.months[k], old = gsFind(m.pl, pl.name); if (old) delete m.pl[old.name];
+  m.pl[pl.name] = Object.assign(JSON.parse(JSON.stringify(pl)), { draft: !!draft, src: Object.assign({}, pl.src, { read:at }) }); m.upd = at;
+}
+function gsSeen(N, names){ // remember what the Google Sheet looked like, so the same thing is not asked twice
+  const s = state.gs = state.gs || {}; if (!s.seen || s.seen.tab !== N.name) s.seen = { tab:N.name, sig:{} };
+  for (const c of gsParse(N).cols) if (!names || names.includes(c.name)) s.seen.sig[c.name] = gsSig(c);
+}
+function gsCounts(k){ const m = (state.months[k] || {}).pl || {}; return Object.values(m).filter(p => p.draft).length; }
+async function gsQuick(){
+  if (GQ && GQ.st === "busy") return;
+  const id = gsId(state.gs && state.gs.url); if (!id) return;
+  GQ = { st:"busy" }; gqRender();
+  try {
+    const buf = await gsFetch(id), wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf);
+    const tabs = gsTabs(wb), ds = tabs.filter(t => t.key).sort((a, b) => a.key < b.key ? -1 : 1);
+    if (!ds.length) throw new Error("No month tabs found in the Google Sheet.");
+    const N = ds[ds.length - 1], at = Date.now(), lastM = (state.gs.last && state.gs.last.month) || "";
+    const keep = GS; GS = { tabs, n:N.name, v:null, ch:{ v:{}, n:{} } }; const M = gsModel(); GS = keep;
+    const seen = state.gs.seen && state.gs.seen.tab === N.name ? state.gs.seen.sig : {};
+    const auto = [], ask = [];
+    if (N.key > lastM && !Object.values((state.months[N.key] || {}).pl || {}).some(p => p.src)) ask.push({ tab:true, name:"New tab " + N.name, n:M.neu.length });
+    else for (const x of M.neu){
+      if (x.st === "pdf") continue;
+      if (x.app && x.app.src){
+        const changed = x.c.pl.rows.some(r => { const a = x.app.rows.find(q => q.label === r.label); return !a || a.value !== r.value; });
+        if (x.app.draft && x.st === "upd" && seen[x.c.name] !== gsSig(x.c)) ask.push({ x, why:`now updated · ${x.c.n} rows`, was:"was Draft", ch:"f" });
+        else if (changed) auto.push(x);
+        continue;
+      }
+      if (x.app || x.other || seen[x.c.name] === gsSig(x.c)) continue;
+      if (x.st === "new") ask.push({ x, why:`new column · ${x.c.letter}`, was:"not in your reports", ch:"s", nw:true });
+      else if (x.st === "upd") ask.push({ x, why:"now filled in", was:"was skipped", ch:"f" });
+      else if (x.st === "part") ask.push({ x, why:`partly filled · ${x.c.n} row${x.c.n > 1 ? "s" : ""}`, was:"was skipped", ch:"o" });
+    }
+    const undo = JSON.stringify(state.months[N.key] || null);
+    for (const x of auto) gsPut(N.key, x.c.pl, x.app.draft, at);
+    state.gs.last = Object.assign({}, state.gs.last, { at, month: ask.some(a => a.tab) ? lastM : N.key, drafts: gsCounts(N.key) });
+    if (!ask.some(a => a.tab)) gsSeen(N, M.neu.filter(x => !ask.some(a => a.x === x)).map(x => x.c.name));
+    if (auto.length && state.month !== N.key && !ask.length) useMonth(N.key);
+    save(); render();
+    GQ = { st: ask.length ? "pop" : "toast", N, at, buf, ask, auto: auto.map(x => x.c.name), undo, cols: M.neu.length };
+  } catch(e){ GQ = { st:"toast", err: e.message || String(e) }; }
+  gqRender();
+}
+function gqUndo(){
+  if (!GQ || !GQ.N) return; const k = GQ.N.key, u = JSON.parse(GQ.undo);
+  if (u) state.months[k] = u; else delete state.months[k];
+  if (state.gs.seen) delete state.gs.seen; // ask again next time
+  useMonth(state.months[state.month] ? state.month : monthKeys().pop() || null);
+  GQ = { st:"toast", info:"Undone – the app is back to how it was before the refresh." }; save(); render(); gqRender();
+}
+function gqApply(){
+  const N = GQ.N, at = Date.now(), done = [];
+  for (const a of GQ.ask) if (a.x){ if (a.ch !== "s") { gsPut(N.key, a.x.c.pl, a.ch === "o", at); done.push(a.x.c.name + (a.ch === "o" ? " (draft)" : "")); } }
+  gsSeen(N, null); state.gs.last = Object.assign({}, state.gs.last, { month:N.key, drafts: gsCounts(N.key) });
+  useMonth(N.key);
+  const auto = GQ.auto; GQ = { st:"toast", N, at, undo:GQ.undo, auto, added:done }; save(); render(); gqRender();
+}
+function gqRender(){
+  const el = $("gsqpop"), b = $("gsq"); if (!el || !b) return;
+  b.classList.toggle("busy", !!(GQ && GQ.st === "busy"));
+  clearTimeout(gqRender.t);
+  if (!GQ || GQ.st === "busy"){ el.hidden = true; return; }
+  el.hidden = false; el.className = "gqpop " + GQ.st;
+  const t = d => new Date(d).toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" });
+  if (GQ.st === "toast"){
+    const ch = (GQ.auto || []).concat(GQ.added || []);
+    el.innerHTML = GQ.err ? `<span class="gqi bad">!</span><div><b>Could not refresh from the Google Sheet</b><small>${esc(GQ.err)}</small></div><button class="gqx" data-gqx>&times;</button>`
+      : GQ.info ? `<span class="gqi">↺</span><div><b>${esc(GQ.info)}</b></div>`
+      : ch.length ? `<span class="gqi">↻</span><div><b>Updated ${ch.length} project${ch.length > 1 ? "s" : ""} from the Google Sheet</b><small>${esc(ch.join(", "))} · ${monthLabel(GQ.N.key)}${GQ.auto && GQ.auto.length ? " · Final/Draft kept" : ""}</small></div><button class="gslink" data-gqundo>Undo</button><button class="gqx" data-gqx>&times;</button>`
+      : `<span class="gqi">✓</span><div><b>Up to date with the Google Sheet</b><small>Tab ${esc(GQ.N.name)} · ${GQ.cols} project columns · read ${t(GQ.at)}</small></div>`;
+    if (!GQ.err && !ch.length) gqRender.t = setTimeout(() => { GQ = null; gqRender(); }, 4000);
+    return;
+  }
+  const seg = (i, cur) => `<span class="gsseg">${[["f", "Final"], ["o", "Ongoing"], ["s", "Skip"]].map(([v, l]) => `<button data-gqch="${i}" data-v="${v}" class="${cur === v ? "on k" + v : ""}">${l}</button>`).join("")}</span>`;
+  const n = v => GQ.ask.filter(a => a.x && a.ch === v).length;
+  el.innerHTML = `<div class="gqh">${GSI}<b>Google Sheet changed</b><span>· tab ${esc(GQ.N.name)} · read ${t(GQ.at)}</span><button class="gqx" data-gqx title="Later">&times;</button></div><div class="gqb">
+    ${GQ.auto.length ? `<div class="gqdone">✓ Already updated: ${esc(GQ.auto.join(", "))} (figures only – Final/Draft kept) <button class="gslink" data-gqundo>Undo</button></div>` : ""}
+    <div class="gqq">Needs your decision</div>
+    ${GQ.ask.map((a, i) => a.tab ? `<div class="gqr"><span class="nm">${esc(a.name)}</span><span class="why"><span class="gsp wa">new month</span>${monthLabel(GQ.N.key)} – ${a.n} project columns</span><button class="gslink" data-gqfull>Open full review…</button></div>`
+      : `<div class="gqr"><span class="nm">${esc(a.x.c.name)}</span><span class="why"><span class="gsp ${a.nw ? "nw" : "ok"}">${esc(a.why)}</span>${esc(a.was)}</span>${seg(i, a.ch)}</div>`).join("")}</div>
+    <div class="gqf"><span>${GQ.ask.some(a => a.x) ? `${n("f")} Final · ${n("o")} Ongoing · ${n("s")} Skip` : ""}</span><button class="gsb2" data-gqx>Later</button><button class="gsb2" data-gqfull>Open full review…</button>${GQ.ask.some(a => a.x) ? `<button class="gsb1" data-gqgo>Apply</button>` : ""}</div>`;
+}
+
+/* ---------- matching the two reports ---------- */
+function autoMatch(ex){
+  // same Total EAC and Actual Cost as the P&L (names often differ, e.g. MEKYOUN vs Mayan)
+  const t = gsTotal(ex), names = Object.keys(state.pl);
+  if (t){
+    const same = (re, v) => n => { const a = num(plGet(state.pl[n], re)), b = num(v); return !isNaN(a) && !isNaN(b) && b > 0 && Math.abs(a - b) < 2; };
+    for (const f of [n => same(/^estimate at completion \(eac\) - /i, t.v.eac)(n) && same(/^actual cost \(pc\)/i, t.v.ac)(n), same(/^estimate at completion \(eac\) - /i, t.v.eac), same(/^actual cost \(pc\)/i, t.v.ac)]){
+      const hit = names.filter(f); if (hit.length === 1) return hit[0];
+    }
+  }
+  const en = norm(ex.name);
+  return names.find(n => { const pn = norm(n); return pn && en && (pn === en || pn.includes(en) || en.includes(pn)); }) || null;
+}
+function projects(){
+  const list = Object.keys(state.pl).map(n => ({ key: n, name: n, pl: state.pl[n], ex: null }));
+  const extra = [];
+  for (const ex of Object.values(state.ex)){
+    let target = ex.link === "none" ? null : (ex.link && state.pl[ex.link] ? ex.link : autoMatch(ex));
+    const p = target && list.find(p => p.key === target);
+    if (p && !p.ex) p.ex = ex; else extra.push({ key: "ex:" + ex.name, name: ex.name, pl: null, ex });
+  }
+  return list.concat(extra).sort((a,b) => a.name.localeCompare(b.name));
+}
+
+/* ---------- rendering ---------- */
+const $ = id => document.getElementById(id);
+const cls = v => isNeg(v) ? "neg" : "";
+function statusKind(s){ return /over/i.test(s) ? "bad" : /under|within|on/i.test(s) ? "good" : "warn"; }
+function cpiKind(v){ const n = num(v); const x = n > 3 ? n/100 : n; return isNaN(x) || x === 0 ? "" : x >= 1 ? "good" : x >= 0.95 ? "warn" : "bad"; }
+
+function renderSide(ps){
+  $("plabel").hidden = $("clear").hidden = !ps.length;
+  $("plabel").textContent = "Loaded projects" + (state.month ? " – " + monthLabel(state.month) : "");
+  if ($("ckbtn")) $("ckbtn").hidden = !ps.length;
+  $("plist").innerHTML = ps.map(p => {
+    const st = p.pl ? plGet(p.pl, /^expected project status/i) : "";
+    const gp = p.pl ? plGet(p.pl, /^eac gross profit %/i) : "";
+    return `<div class="pitem ${p.key === state.sel ? "sel" : ""}" data-k="${esc(p.key)}">
+      <div class="n"><span class="dot ${st ? statusKind(st) : ""}"></span><span style="flex:1">${esc(p.name)}</span>
+        ${p.pl && p.pl.draft ? `<span class="tag dr" title="Google Sheet still ongoing">DRAFT</span>` : ""}<span class="tag ${p.pl ? "" : "off"}">P&amp;L</span><span class="tag ${p.ex ? "" : "off"}" title="Grand Summary">GS</span><button class="rm" data-rm="${esc(p.key)}" title="Remove this project">&times;</button></div>
+      <div class="s"><span>${esc(p.pl ? p.pl.client : "Grand Summary only")}</span><span>${gp ? "GP " + esc(gp) : ""}</span></div>
+    </div>`; }).join("");
+}
+
+const PL_STYLE = [
+  [/^report date/i, "hdr"],
+  [/^(client|project name)$/i, "big"],
+  [/^original project contract value without vat/i, "vb"],
+  [/^total baseline budget/i, "vl"],
+  [/^baseline sponsorship \(%\)/i, "vl"],
+  [/^baseline budgeted gross profit$/i, "vb top"],
+  [/^baseline budgeted gross profit %/i, "vb"],
+  [/^estimated current project value including/i, "top"],
+  [/^estimated current project value without/i, "vb"],
+  [/^current estimate/i, "vl"],
+  [/^total current budget/i, "vb"],
+  [/^current budgeted gross profit$/i, "vb top"],
+  [/^earned value \(selling price\)$/i, "top"],
+  [/^earned value \(selling price\) - /i, "vb"],
+  [/^progress till/i, "vl"],
+  [/^actual cost \(pc\)/i, "vb yl"],
+  [/^actual (direct|in-direct) cost/i, "yl"],
+  [/^elapsed project time/i, "yl"],
+  [/^actual a[gv]{2}\. indirect/i, "yl vk"],
+  [/^current cpi/i, "vk"],
+  [/^estimate at completion \(eac\) - /i, "vb top"],
+  [/^estimate at completion \(eac\) sponsorship/i, "vk"],
+  [/^cost to complete/i, "vl"],
+  [/^remaining duration/i, "vl"],
+  [/^eac gross profit$/i, "vb top"],
+  [/^profit variance/i, "vb"],
+  [/^eac gross profit %/i, "vk gr top"],
+  [/^fixed assets/i, "vk top"],
+  [/^risk contingency/i, "vk"],
+];
+const LOGO = `<div class="logo"><img src="__LOGO__" alt="CONMIX"></div>`;
+// % column (from "ratio colunms for P&L.xlsx"): [row, numerator, denominator(s), formula text]
+const PL_PCT = [
+  [/^baseline budget direct/i, "Baseline Budget Direct", [/^baseline budget direct/i, /^baseline budget in-direct/i, /^baseline sponsorship$/i], "Baseline Budget Direct ÷ (Baseline Direct + In-Direct + Sponsorship)"],
+  [/^baseline budget in-direct/i, "Baseline Budget In-Direct", [/^baseline budget direct/i, /^baseline budget in-direct/i, /^baseline sponsorship$/i], "Baseline Budget In-Direct ÷ (Baseline Direct + In-Direct + Sponsorship)"],
+  [/^baseline sponsorship$/i, "Baseline Sponsorship", [/^baseline budget direct/i, /^baseline budget in-direct/i, /^baseline sponsorship$/i], "Baseline Sponsorship ÷ (Baseline Direct + In-Direct + Sponsorship)"],
+  [/^current budget direct/i, "", [/^current budget direct/i, /^current budget in-direct/i, /^current budget sponsorship/i], "Current Budget Direct ÷ (Current Direct + In-Direct + Sponsorship)"],
+  [/^current budget in-direct/i, "", [/^current budget direct/i, /^current budget in-direct/i, /^current budget sponsorship/i], "Current Budget In-Direct ÷ (Current Direct + In-Direct + Sponsorship)"],
+  [/^current budget sponsorship/i, "", [/^current budget direct/i, /^current budget in-direct/i, /^current budget sponsorship/i], "Current Budget Sponsorship ÷ (Current Direct + In-Direct + Sponsorship)"],
+  [/^actual cost \(pc\)/i, "", [/^estimate at completion \(eac\) - /i], "Actual Cost (PC) ÷ EAC (Without Sponsorship)"],
+  [/^actual direct cost/i, "", [/^estimate at completion \(eac\) direct/i], "Actual Direct Cost ÷ EAC Direct"],
+  [/^actual in-direct cost/i, "", [/^estimate at completion \(eac\) in-direct/i], "Actual In-Direct Cost ÷ EAC In-Direct"],
+  [/^bcwp/i, "", [/^total current budget/i], "BCWP (Budget) ÷ Total Current Budget"],
+  [/^estimate at completion \(eac\) direct/i, "", [/^estimate at completion \(eac\) - /i], "EAC Direct ÷ EAC (Without Sponsorship)"],
+  [/^estimate at completion \(eac\) in-direct/i, "", [/^estimate at completion \(eac\) - /i], "EAC In-Direct ÷ EAC (Without Sponsorship)"],
+  [/^cost to complete \(ctc\) direct/i, "", [/^estimate at completion \(eac\) direct/i], "CTC Direct ÷ EAC Direct"],
+  [/^cost to complete \(ctc\) in-direct/i, "", [/^estimate at completion \(eac\) in-direct/i], "CTC In-Direct ÷ EAC In-Direct"],
+  [/^risk contingency/i, "", [/^estimated current project value without vat/i], "Risk Contingency ÷ Estimated Current Project Value Without VAT (B)"],
+];
+function plPct(pl, r){
+  const d = PL_PCT.find(x => x[0].test(r.label)); if (!d) return "";
+  const v = num(r.value), den = d[2].reduce((a, re) => { const x = num(plGet(pl, re)); return a + (isNaN(x) ? 0 : x); }, 0);
+  if (isNaN(v) || !den) return "";
+  const f = x => Math.round(x).toLocaleString("en-US");
+  return `<span class="pp" data-tip="${esc(d[3] + "\n= " + f(v) + " ÷ " + f(den))}">${(v / den * 100).toFixed(1)}%</span>`;
+}
+const PL_GOOD = /(gross profit|profit variance|current cpi|project value|contract value)/i, PL_BAD = /^(actual|estimate at completion|cost to complete)/i;
+function plVarCell(label, a, b){
+  if (b == null) return `<td class="dv"></td>`;
+  if (/^(client|project name)$/i.test(label)) return `<td class="dv"></td>`;
+  const isD = v => /[a-z]{3}/i.test(v) && /\d{4}/.test(v) && !isNaN(new Date(v));
+  const x = isD(a) ? NaN : num(a), y = isD(b) ? NaN : num(b), tip = t =>` data-tip="${esc(label + "\n" + t)}"`;
+  if (isNaN(x) || isNaN(y)){
+    const da = new Date(a), db = new Date(b);
+    if (!isNaN(da) && !isNaN(db) && /\d{4}/.test(a) && /\d{4}/.test(b)){
+      const dd = Math.round((da - db) / 864e5); if (!dd || /^report date/i.test(label)) return `<td class="dv dz">${/^report date/i.test(label) ? "" : "–"}</td>`;
+      const k = /^expected finish/i.test(label) ? (dd > 0 ? "vd" : "vu") : "vn";
+      return `<td class="dv ${k}"><span class="pp"${tip("moved " + Math.abs(dd) + " days " + (dd > 0 ? "later" : "earlier"))}><i>${dd > 0 ? "▲" : "▼"}</i>${Math.abs(dd)} days</span></td>`;
+    }
+    return a === b ? `<td class="dv dz">–</td>` : `<td class="dv vn">changed</td>`;
+  }
+  const v = x - y, pc = /%/.test(a), small = !pc && Math.abs(y) < 100 && /\./.test(String(a));
+  const t = pc ? Math.abs(v).toFixed(2) + " pp" : small ? Math.abs(v).toFixed(2) : Math.round(Math.abs(v)).toLocaleString("en-US");
+  if (/^0(\.0+)?( pp)?$/.test(t)) return `<td class="dv dz">–</td>`;
+  const sense = PL_GOOD.test(label) ? 1 : PL_BAD.test(label) ? -1 : 0, k = !sense ? "vn" : (v > 0) === (sense > 0) ? "vu" : "vd";
+  return `<td class="dv ${k}"><span class="pp"${tip(monthShort(state.month) + ": " + a + "\n" + monthShort(cmpMonth()) + ": " + b + "\n" + (v > 0 ? "▲ +" : "▼ −") + t + (k === "vu" ? " (better)" : k === "vd" ? " (worse)" : ""))}><i>${v > 0 ? "▲" : "▼"}</i>${t}</span></td>`;
+}
+function renderPL(pl){
+  const ck = cmpMonth(), vm = state.plv === "var" && ck, bpl = vm ? (state.months[ck].pl || {})[pl.name] : null;
+  const bget = r => bpl ? (bpl.rows.find(x => x.label === r.label) || {}).value : null;
+  const srcn = !pl.src && pl.gsRows ? `<span class="srcn" title="${esc(pl.gsRows.rows.join(", "))}">${GSI}${pl.gsRows.rows.length} row${pl.gsRows.rows.length > 1 ? "s" : ""} from Google Sheet · tab <b>${esc(pl.gsRows.tab)}</b> · column <b>${esc(pl.gsRows.col)}</b></span>` : pl.src ? `<span class="srcn">${pl.draft ? `<span class="dft">DRAFT</span> ` : ""}${GSI}From Google Sheet · tab <b>${esc(pl.src.tab)}</b> · column <b>${esc(pl.src.col)}</b>${pl.src.read ? " · read " + new Date(pl.src.read).toLocaleString("en-GB", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }) : ""}</span>` : "";
+  const tbar = `<div class="vbar">${vSwitch("data-plv", vm ? "var" : "rep", ["rep", "Report"], ["var", ck ? "Variance vs " + monthLabel(ck) : "Variance"])}${vm ? cmpPicker(ck) : ck ? "" : `<span class="vnote">Load another month to see variances</span>`}${srcn}</div>`;
+  if (vm) return renderPLV(pl, bpl, bget, tbar, ck);
+  const si = pl.rows.findIndex(r => /^expected project status/i.test(r.label));
+  const main = si < 0 ? pl.rows : pl.rows.slice(0, si), tail = si < 0 ? [] : pl.rows.slice(si);
+  const row = r => {
+    const c = (PL_STYLE.find(s => s[0].test(r.label)) || [0, ""])[1];
+    return `<tr class="${c}"><td>${esc(plLabel(r.label))}</td><td class="v">${esc(r.value)}</td><td class="p">${/hdr/.test(c) ? "%" : plPct(pl, r)}</td></tr>`;
+  };
+  const trow = r => /^expected project status/i.test(r.label)
+    ? `<tr class="st ${statusKind(r.value)}"><td>${esc(r.label)}</td><td class="v">${esc(r.value)}</td><td class="p"></td></tr>`
+    : `<tr class="vk"><td>${esc(r.label)}</td><td class="v">${esc(r.value)}</td><td class="p"></td></tr>`;
+  return `<div class="sheet pl">${tbar}
+    <div class="shead"><div class="co">Company : CONMIX<br>Department : Cost Control Dep.</div><div class="ttl">Project P / L</div>${LOGO}</div>${pl.draft ? `<div class="draftm">DRAFT – Google Sheet still ongoing</div>` : ""}
+    <table class="plt"><colgroup><col style="width:61%"><col style="width:27%"><col></colgroup>${main.map(row).join("")}</table>
+    ${tail.length ? `<table class="plt plt2"><colgroup><col style="width:61%"><col style="width:27%"><col></colgroup>${tail.map(trow).join("")}</table>` : ""}
+  </div>`;
+}
+
+function renderPLV(pl, bpl, bget, tbar, ck){
+  const rows = pl.rows, si = rows.findIndex(r => /^expected project status/i.test(r.label));
+  const row = r => {
+    const c = (PL_STYLE.find(s => s[0].test(r.label)) || [0, ""])[1];
+    if (/hdr/.test(c)) return `<tr class="${c}"><td>${esc(plLabel(r.label))}</td><td class="v">${monthShort(state.month)}</td><td class="v">${monthShort(ck)}</td><td class="v">Variance</td></tr>`;
+    const b = bget(r), cell = plVarCell(r.label, r.value, b);
+    return `<tr class="${c}${/dv (vu|vd|vn)/.test(cell) ? " chg" : ""}"><td>${esc(plLabel(r.label))}</td><td class="v">${esc(r.value)}</td><td class="v bv">${b == null ? (bpl ? "" : "–") : esc(b)}</td>${cell}</tr>`;
+  };
+  const main = si < 0 ? rows : rows.slice(0, si), tail = si < 0 ? [] : rows.slice(si);
+  const trow = r => { const b = bget(r), st = /^expected project status/i.test(r.label);
+    return `<tr class="${st ? "st " + statusKind(r.value) : "vk"}${b != null && b !== r.value ? " chg" : ""}"><td>${esc(r.label)}</td><td class="v">${esc(r.value)}</td><td class="v bv ${st && b ? "s2 " + statusKind(b) : ""}">${esc(b ?? "")}</td><td class="dv ${b != null && b !== r.value ? "vn" : "dz"}">${b == null ? "" : b !== r.value ? "changed" : "–"}</td></tr>`; };
+  const cg = `<colgroup><col style="width:43%"><col style="width:18.5%"><col style="width:18.5%"><col></colgroup>`;
+  return `<div class="sheet pl plv">${tbar}
+    <div class="shead"><div class="co">Company : CONMIX<br>Department : Cost Control Dep.</div><div class="ttl">Project P / L</div>${LOGO}</div>
+    ${bpl ? "" : `<div class="vmiss">${esc(pl.name)} is not loaded in ${monthLabel(ck)} – nothing to compare.</div>`}
+    <table class="plt">${cg}${main.map(row).join("")}</table>
+    ${tail.length ? `<table class="plt plt2">${cg}${tail.map(trow).join("")}</table>` : ""}
+    <div class="vleg">Variance = ${monthShort(state.month)} − ${monthShort(ck)} · <span class="vu">▲▼ green</span> better · <span class="vd">▲▼ red</span> worse · <span class="vn">grey</span> neutral (budget, BCWP, EV, progress) · % rows in percentage points (pp)</div>
+  </div>`;
+}
+
+const gsInd = s => { const m = /\b([YRBG])$/.exec(String(s || "").trim()); return m ? "i" + m[1] : s ? "iO" : ""; };
+function renderEX(ex, ps){
+  const I = ex.info || {};
+  const opts = Object.keys(state.pl);
+  const cur = (ps.find(p => p.ex === ex && p.pl) || {}).key || "none";
+  let html = opts.length ? `<div class="link">Grand Summary “${esc(ex.name)}” belongs to
+    <select id="linksel"><option value="none">— not linked —</option>${opts.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : "";
+  const n = v => `<td class="n">${esc(v || "")}</td>`, ind = v => `<td class="ind ${gsInd(v)}">${esc(v || "")}</td>`;
+  const row = r => `<tr class="g${r.type}"><td class="cd">${esc(r.type === "sec" ? r.code : r.type === "tot" ? "" : r.code)}</td><td class="pk">${esc(r.name)}</td>
+    ${n(r.v.pre)}${n(r.v.bac)}${n(r.v.eac)}${n(r.v.vac)}${ind(r.v.fi)}<td class="gap"></td>${n(r.v.ev)}${n(r.v.ac)}${n(r.v.cv)}${ind(r.v.ti)}</tr>`;
+  html += `<div class="sheetwrap"><div class="sheet ex">
+    <div class="gsh2">
+      <table class="gbox"><tr><td>Project</td><td><b>${esc(I.project)}</b></td></tr><tr><td>Cut off Date</td><td><b>${esc(I.cutoff)}</b></td></tr></table>
+      <div class="gttl"><div>Cost Report Grand Summary</div><small>A- Budget Versus Actual</small></div>
+      <div class="gright">${LOGO}<table class="gbox"><tr><td>Project Start Date</td><td><b>${esc(I.start)}</b></td></tr><tr><td>Expected Finish</td><td><b>${esc(I.finish)}</b></td></tr>${I.contract ? `<tr><td>Contract Value</td><td><b>${esc(I.contract)}</b></td></tr>` : ""}</table></div>
+    </div>
+    <div class="gkey"><span><b>KEY:</b> BAC Budget At Completion · EAC Estimate At Completion · ${ex.ev === "BCWP" ? "BCWP Budgeted Cost of Work Performed" : "EV Earned Value"} · AC Actual Cost</span><span class="grow"></span>
+      <span class="k iY">1 Yellow (0.85 ~ 0.95)</span><span class="k iR">2 Red (0.8 ~ 0.65)</span><span class="k iB">3 Black (&lt; 0.65)</span><span class="k iG">4 Green (&gt; 1)</span></div>
+    <table class="gt">
+      <colgroup><col style="width:6.5%"><col style="width:19%"><col><col><col><col><col style="width:10.5%"><col style="width:1%"><col><col><col><col style="width:10.5%"></colgroup>
+      <tr class="grp"><th colspan="3"></th><th colspan="3" class="bx">Forecasting Status</th><th></th><th></th><th colspan="3" class="bx">Current Status</th><th></th></tr>
+      <tr class="hd"><th>Cost Code</th><th>Package</th><th>Preliminary<br>Budget-Rev01</th><th>BAC</th><th>EAC</th><th class="vh">VAC</th><th>Forecasting Indicator</th><th class="gap"></th><th>${esc(ex.ev || "EV")}</th><th>AC</th><th class="vh">CV</th><th>To Date Indicator</th></tr>
+      ${ex.rows.map(row).join("")}
+    </table>
+    <div class="gfoot"><span>CONMIX · Cost Control Dep.</span><span>${esc(ex.file || "")}</span></div>
+  </div></div>`;
+  return html;
+}
+
+function renderPFC(ps, ck){
+  const n = v => { const x = num(v); return isNaN(x) ? null : x; };
+  const mm = v => Math.abs(v / 1e6).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "M";
+  const fmt = v => v == null ? "" : v < 0 && mm(v) !== "0.00M" ? `<span class="negv">(${mm(v)})</span>` : mm(v);
+  const M = (v, x = "") => `<td class="v ${x}"${v == null ? "" : ` data-r="${Math.round(v)}"`}>${fmt(v)}</td>`;
+  const DM = (v, sense, x = "") => v == null ? `<td class="v ${x}"></td>` : dCell(v, sense, mm(v), x).replace("<td ", `<td data-r="${Math.round(v)}" data-f='"▲ "#,##0;"▼ "#,##0;"–"' `);
+  const A = state.month, base = state.months[ck].pl || {}, sA = monthShort(A), sB = monthShort(ck);
+  const pr = v => { const x = n(v); return x == null ? null : x <= 1.5 ? x * 100 : x; }, cp = v => { const x = n(v); return x == null ? null : x > 3 ? x / 100 : x; };
+  const get = pl => { const g = re => n(plGet(pl, re)), bd = g(/^current budget direct/i), bi = g(/^current budget in-direct/i);
+    return { bac: bd == null && bi == null ? null : (bd || 0) + (bi || 0), gp: g(/^eac gross profit$/i), eac: g(/^estimate at completion \(eac\) - /i), vac: g(/^profit variance in current budget/i),
+    ac: g(/^actual cost \(pc\)/i), bcwp: g(/^bcwp/i), prog: pr(plGet(pl, /^progress till/i)), cpi: cp(plGet(pl, /^current cpi/i)), st: plGet(pl, /^expected project status/i) || "" }; };
+  const L = ps.filter(p => p.pl).map(p => { const b = base[p.pl.name]; const a = get(p.pl), o = b ? get(b) : null;
+    return { p, a, o, gpd: o && a.gp != null && o.gp != null ? a.gp - o.gp : null }; });
+  L.sort((x, y) => (x.gpd == null) - (y.gpd == null) || (x.gpd ?? 0) - (y.gpd ?? 0));
+  const both = L.filter(r => r.o), T = { ga:0, gb:0, bac:0, eac:0, vac:0, ac:0, ea:0, va:0, bcwpA:0, acA:0, bcwpB:0, acB:0 };
+  const dd = (a, b) => a == null || b == null ? null : a - b;
+  both.forEach(({ a, o }) => { T.ga += a.gp || 0; T.gb += o.gp || 0; T.bac += dd(a.bac, o.bac) || 0; T.eac += dd(a.eac, o.eac) || 0; T.vac += dd(a.vac, o.vac) || 0; T.ac += dd(a.ac, o.ac) || 0;
+    T.ea += a.eac || 0; T.va += a.vac || 0; T.bcwpA += a.bcwp || 0; T.acA += a.ac || 0; T.bcwpB += o.bcwp || 0; T.acB += o.ac || 0; });
+  const chip = v => v == null ? "" : `<span class="chip ${cpiKind(v)}">${v.toFixed(2)}</span>`;
+  const stp = t => `<span class="pill ${statusKind(t)}">${esc(t)}</span>`;
+  let nch = 0, nover = 0;
+  const rows = L.map(({ p, a, o, gpd }, i) => {
+    if (!o) return `<tr data-k="${esc(p.key)}" class="nw"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}</td><td class="v sep">–</td>${M(a.gp, "b")}<td class="v c" colspan="5">not loaded in ${monthLabel(ck)}</td>
+      <td class="v sep">${a.prog == null ? "" : a.prog.toFixed(1) + "%"}</td><td></td><td class="c sep">${chip(a.cpi)}</td><td class="c sep">${a.st ? stp(a.st) : ""}</td></tr>`;
+    const ch = o.st && a.st && o.st !== a.st; if (ch){ nch++; if (/over/i.test(a.st)) nover++; }
+    const dp = dd(a.prog, o.prog), dc = dd(a.cpi, o.cpi);
+    return `<tr data-k="${esc(p.key)}"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}</td>
+      ${M(o.gp, "sep")}${M(a.gp, "b")}${DM(gpd, 1)}
+      ${DM(dd(a.bac, o.bac), 0, "sep")}${DM(dd(a.eac, o.eac), -1)}${DM(dd(a.vac, o.vac), 1)}${DM(dd(a.ac, o.ac), 0)}
+      <td class="v sep">${o.prog == null ? "" : o.prog.toFixed(1) + "%"} → <b>${a.prog == null ? "" : a.prog.toFixed(1) + "%"}</b></td>${dp == null ? "<td></td>" : dCell(dp, 0, Math.abs(dp).toFixed(1) + " pp")}
+      <td class="c sep">${chip(a.cpi)}${o.cpi == null ? "" : `<span class="was"> (${o.cpi.toFixed(2)})</span>`}</td>
+      <td class="c sep stc">${ch ? `<span class="old">${esc(o.st)}</span> → ${stp(a.st)}` : a.st ? stp(a.st) : ""}</td></tr>`;
+  }).join("");
+  const cpiA = T.acA ? T.bcwpA / T.acA : null, cpiB = T.acB ? T.bcwpB / T.acB : null, gpd = T.ga - T.gb;
+  const tot = both.length ? `<tr class="tot"><td></td><td class="pn">Total (${both.length} project${both.length > 1 ? "s" : ""}${both.length < L.length ? " in both months" : ""})</td>
+      ${M(T.gb, "sep")}${M(T.ga)}${DM(gpd, 1)}${DM(T.bac, 0, "sep")}${DM(T.eac, -1)}${DM(T.vac, 1)}${DM(T.ac, 0)}<td class="sep"></td><td></td>
+      <td class="c sep">${cpiA == null ? "" : cpiA.toFixed(2)}${cpiB == null ? "" : `<span class="was"> (${cpiB.toFixed(2)})</span>`}</td><td class="c sep">${nch ? nch + " changed" : "no change"}</td></tr>` : "";
+  const arrow = (v, sense) => v == null || Math.abs(v) < 5e3 ? `<span class="vn">no change</span>` : `<span class="${!sense ? "vn" : (v > 0) === (sense > 0) ? "vu" : "vd"}">${v > 0 ? "▲" : "▼"} ${mm(v)}</span>`;
+  const card = (l, v, sub, k = "") => `<div class="kc ${k}"><div class="l">${l}</div><div class="kv">${v}</div><div class="s">${sub}</div></div>`;
+  const kpis = both.length ? `<div class="pfk">
+      ${card("EAC Gross Profit", fmt(T.ga), arrow(gpd, 1) + ` vs ${sB}`, T.ga < 0 ? "bad" : "good")}
+      ${card("EAC excl. Spons.", fmt(T.ea), arrow(T.eac, -1) + ` vs ${sB}`)}
+      ${card("VAC", fmt(T.va), arrow(T.vac, 1) + ` vs ${sB}`, T.va < 0 ? "bad" : "good")}
+      ${card("Actual cost added", fmt(T.ac), `between ${sB} and ${sA}`)}
+      ${card("Portfolio CPI", cpiA == null ? "" : cpiA.toFixed(2), cpiA == null || cpiB == null ? "" : (Math.abs(cpiA - cpiB) < 0.005 ? `<span class="vn">no change</span>` : `<span class="${cpiA > cpiB ? "vu" : "vd"}">${cpiA > cpiB ? "▲" : "▼"} ${Math.abs(cpiA - cpiB).toFixed(2)}</span>`) + ` vs ${cpiB.toFixed(2)}`, cpiA < 1 ? "bad" : "good")}
+      ${card("Status changes", nch, nch ? (nover ? `<span class="vd">${nover} turned Over-Budget</span>` : `<span class="vu">all improved</span>`) : `vs ${sB}`, nover ? "bad" : "")}
+    </div>` : "";
+  const lose = both.filter(r => r.gpd < -5e3), gain = both.filter(r => r.gpd > 5e3).sort((x, y) => y.gpd - x.gpd);
+  const ins = both.length ? `<div class="pfins"><b class="tg">What moved</b>` + (lose.length ? `Biggest profit drop: ${anB(lose.slice(0, 3).map(r => r.p.name + " (" + mm(-r.gpd) + ")"))}. ` : "No project lost profit. ")
+    + (gain.length ? `Biggest improvement: ${anB(gain.slice(0, 2).map(r => r.p.name + " (+" + mm(r.gpd) + ")"))}.` : "")
+    + (() => { const miss = Object.keys(base).filter(nm => !L.find(r => r.p.pl.name === nm)); return miss.length ? ` Not loaded in ${monthLabel(A)}: ${anB(miss)}.` : ""; })() + `</div>` : "";
+  return `<div class="sheetwrap"><div class="sheet pf cmp">
+    <div class="vbar">${vSwitch("data-pfv", "cmp", ["sum", "Summary"], ["cmp", "Month comparison"])}${cmpPicker(ck)}</div>
+    <div class="pfhead"><div><div class="co">CONMIX · Cost Control Dep.</div><div class="ttl">Portfolio Month Comparison</div></div>
+      <div class="pfr"><div class="pfdate">Comparing<br><b>${monthLabel(A)} vs ${monthLabel(ck)}</b><br><span class="pfunit">Amounts in SAR (M = millions)</span></div>${LOGO}</div></div>
+    ${kpis}
+    <table class="pft">
+      <tr class="hd grp"><th colspan="2">Project</th><th colspan="3" class="sep">EAC Gross Profit</th><th colspan="4" class="sep">Change ${sB} → ${sA}</th><th colspan="2" class="sep">Progress</th><th class="sep">CPI</th><th class="sep">Status @ Completion</th></tr>
+      <tr class="hd"><th>#</th><th>Project</th><th class="sep">${sB}</th><th>${sA}</th><th>Change</th><th class="sep">BAC excl.<br>Spons. change</th><th>EAC<br>change</th><th>VAC<br>change</th><th>Actual cost<br>added</th><th class="sep">${sB} → ${sA}</th><th>Change</th><th class="sep">${sA} <span class="hs">(${sB})</span></th><th class="sep">${sB} → ${sA}</th></tr>
+      ${rows}${tot}
+    </table>
+    ${ins}
+    <div class="pflegend">Change = ${sA} − ${sB} · <span class="vu"><b>▲▼ green</b></span> better for the company · <span class="vd"><b>▲▼ red</b></span> worse (a higher EAC is red) · grey = neutral (BAC change, actual cost added) · sorted by profit change, biggest drop first</div>
+  </div></div>`;
+}
+function renderPF(ps){
+  const ck0 = cmpMonth();
+  if (state.pfv === "cmp" && ck0) return renderPFC(ps, ck0);
+  const n = v => { const x = num(v); return isNaN(x) ? null : x; };
+  const fmt = v => { if (v == null) return ""; const t = Math.abs(v / 1e6).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "M"; return v < 0 && t !== "0.00M" ? `<span class="negv">(${t})</span>` : t; };
+  const M = (v, x = "") => `<td class="v ${x} ${cls(v)}"${v == null ? "" : ` data-r="${Math.round(v)}"`}>${fmt(v)}</td>`;
+  const pct = v => v == null || !isFinite(v) ? "" : (v * 100).toFixed(2) + "%";
+  const pg = t => { const x = num(t); const w = isNaN(x) ? 0 : Math.max(0, Math.min(100, x > 1.5 ? x : x * 100)); return `<td class="v pg" style="--pg:${w.toFixed(1)}%"><span>${esc(t)}</span><i></i></td>`; };
+  const cpi = t => `<td class="v c">${t ? `<span class="chip ${cpiKind(t)}">${esc(t)}</span>` : ""}</td>`;
+  const T = { B0:0, B:0, bac:0, bgp:0, eac:0, vr:0, gp:0, rk:0, gr:0, C:0, bcwp:0, ac:0, cv:0, k:0 };
+  let latest = "";
+  const sd = t => { const d = new Date(t); return isNaN(d) ? t : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }); };
+  const fd = p => { const d = new Date(plGet(p.pl, /^expected finish date/i)); return isNaN(d) ? Infinity : +d; };
+  const rows = ps.filter(p => p.pl).sort((x, y) => fd(x) - fd(y)).map((p, i) => {
+    const g = re => plGet(p.pl, re);
+    const bd = n(g(/^current budget direct/i)), bi = n(g(/^current budget in-direct/i));
+    const B0 = n(g(/^estimated current project value including/i)), B = n(g(/^estimated current project value without vat/i)),
+          bac = bd == null && bi == null ? null : (bd || 0) + (bi || 0),
+          bgp = n(g(/^current budgeted gross profit$/i)), eac = n(g(/^estimate at completion \(eac\) - /i)),
+          gp = n(g(/^eac gross profit$/i)), vr = n(g(/^profit variance in current budget/i)),
+          C = n(g(/^earned value \(selling price\) - /i)), ac = n(g(/^actual cost \(pc\)/i)), bcwp = n(g(/^bcwp/i)),
+          rk = n(g(/^risk contingency/i)), gr = gp == null ? null : gp + (rk || 0),
+          cv = bcwp == null || ac == null ? null : bcwp - ac;
+    Object.entries({ B0, B, bac, bgp, eac, vr, gp, rk, gr, C, bcwp, ac, cv }).forEach(([k, v]) => { if (v != null) T[k] += v; });
+    T.k++;
+    if (!latest || new Date(p.pl.date) > new Date(latest)) latest = p.pl.date;
+    const st = g(/^expected project status/i), gpp = g(/^eac gross profit %/i), grp = B ? pct(gr / B) : "";
+    return `<tr data-k="${esc(p.key)}"><td class="c">${i + 1}</td><td class="pn">${esc(p.name)}${p.pl && p.pl.draft ? `<span class="dft">DRAFT</span>` : ""}</td><td class="cl">${esc(p.pl.client)}</td>
+      ${M(B0, "sep")}${M(B)}${M(bac, "sep")}${M(bgp)}<td class="v">${esc(g(/^current budgeted gross profit %/i))}</td>
+      ${M(eac, "sep")}${M(vr)}${M(gp, "b")}<td class="v b ${cls(gpp)}">${esc(gpp)}</td>
+      ${M(rk, "sep")}${M(gr)}<td class="v b ${cls(grp)}">${grp}</td>
+      ${M(C, "sep")}${pg(g(/^progress till/i))}${M(bcwp)}${M(ac)}${M(cv)}${cpi(g(/^current cpi/i))}
+      <td class="c sep">${esc(sd(g(/^expected finish date/i)))}</td><td class="st ${st ? statusKind(st) : ""}">${st ? `<span class="pill">${esc(st)}</span>` : ""}</td></tr>`;
+  }).join("");
+  const over = ps.filter(p => p.pl && /over/i.test(plGet(p.pl, /^expected project status/i))).length;
+  const tcpi = T.ac ? (T.bcwp / T.ac).toFixed(2) : "";
+  const tot = T.k ? `<tr class="tot"><td></td><td class="pn" colspan="2">Total (${T.k} project${T.k > 1 ? "s" : ""})</td>
+      ${M(T.B0, "sep")}${M(T.B)}${M(T.bac, "sep")}${M(T.bgp)}<td class="v">${pct(T.bgp / T.B)}</td>
+      ${M(T.eac, "sep")}${M(T.vr)}${M(T.gp)}<td class="v ${cls(T.gp)}">${pct(T.gp / T.B)}</td>
+      ${M(T.rk, "sep")}${M(T.gr)}<td class="v ${cls(T.gr)}">${pct(T.gr / T.B)}</td>
+      ${M(T.C, "sep")}${pg(pct(T.C / T.B))}${M(T.bcwp)}${M(T.ac)}${M(T.cv)}<td class="v c">${tcpi}</td>
+      <td class="sep"></td><td class="c">${over ? over + " over" : ""}</td></tr>` : "";
+  const card = (l, v, sub, k = "") => `<div class="kc ${k}"><div class="l">${l}</div><div class="kv">${v}</div><div class="s">${sub}</div></div>`;
+  const kpis = T.k ? `<div class="pfk">
+      ${card("Contract Value excl. VAT", fmt(T.B), `${T.k} project${T.k > 1 ? "s" : ""}`)}
+      ${card("BAC excl. Sponsorship", fmt(T.bac), "Budgeted GP " + pct(T.bgp / T.B))}
+      ${card("EAC Gross Profit", fmt(T.gp), pct(T.gp / T.B) + " of contract", T.gp < 0 ? "bad" : "good")}
+      ${card("GP + Risk", fmt(T.gr), pct(T.gr / T.B) + " of contract", T.gr < 0 ? "bad" : "good")}
+      ${card("VAC", fmt(T.vr), "vs current budget", T.vr < 0 ? "bad" : "good")}
+      ${card("Portfolio CPI", tcpi, `${over} of ${T.k} over budget`, tcpi && +tcpi < 1 ? "bad" : "good")}
+    </div>` : "";
+  return `<div class="sheetwrap"><div class="sheet pf">
+    <div class="vbar">${vSwitch("data-pfv", "sum", ["sum", "Summary"], ["cmp", ck0 ? "Month comparison" : "Month comparison (load another month)"])}</div>
+    <div class="pfhead"><div><div class="co">CONMIX · Cost Control Dep.</div><div class="ttl">Portfolio Summary</div></div>
+      <div class="pfr"><div class="pfdate">${latest ? "Report Date<br><b>" + esc(latest) + "</b><br>" : ""}<span class="pfunit">Amounts in SAR (M = millions)</span></div>${LOGO}</div></div>
+    ${kpis}
+    <table class="pft">
+      <tr class="hd grp"><th colspan="3">Project</th><th colspan="2" class="sep">Contract Value</th><th colspan="3" class="sep">Current Budget</th><th colspan="4" class="sep">Forecast at Completion</th><th colspan="3" class="sep">Risk</th><th colspan="6" class="sep">Performance to Date</th><th colspan="2" class="sep">Schedule</th></tr>
+      <tr class="hd"><th>#</th><th>Project</th><th>Client</th><th class="sep">incl. VAT</th><th>excl. VAT</th><th class="sep">BAC excl.<br>Spons.</th><th>Budgeted<br>GP</th><th>GP %</th>
+        <th class="sep">EAC excl.<br>Spons.</th><th>VAC</th><th>EAC GP</th><th>GP %</th><th class="sep">Risk<br>Cont.</th><th>GP +<br>Risk</th><th>GP +<br>Risk %</th>
+        <th class="sep">EV</th><th>Progress</th><th>BCWP</th><th>AC</th><th>CV</th><th>CPI</th><th class="sep">Expected<br>Finish</th><th>Status @<br>Completion</th></tr>
+      ${rows}${tot}
+    </table>
+    <div class="pflegend"><b>GP</b>: Gross Profit · <b>BAC</b>: Budget at Completion · <b>EAC</b>: Estimate Cost At Completion · <b>EV</b>: Earned Value (Selling) · <b>CPI</b>: Cost Performance Index · <b>VAC</b>: Variance at Completion · <b>BCWP</b>: Budgeted Cost of Work Performed · <b>AC</b>: Actual Cost · <b>CV</b>: Cost Variance (BCWP − AC)</div>
+    
+  </div></div>`;
+}
+function renderCK(ps){
+  const n = v => { const x = num(v); return isNaN(x) ? null : x; };
+  const fmt = v => v == null ? "–" : Math.round(v).toLocaleString("en-US");
+  const both = ps.filter(p => p.pl && p.ex);
+  let bad = 0;
+  const blocks = both.map(p => {
+    const g = re => n(plGet(p.pl, re)), e = { v: {} }, t = gsTotal(p.ex) || e, D = gsSec(p.ex, /^direct$/i) || e, I = gsSec(p.ex, /^indirect$/i) || e;
+    const bd = g(/^current budget direct/i), bi = g(/^current budget in-direct/i), ev = p.ex.ev || "EV";
+    const rows = [
+      ["BAC", bd == null && bi == null ? null : (bd || 0) + (bi || 0), n(t.v.bac), "Current Budget Direct + In-Direct vs Total BAC"],
+      ["BAC Direct", bd, n(D.v.bac), "Current Budget Direct vs Direct BAC"],
+      ["BAC In-Direct", bi, n(I.v.bac), "Current Budget In-Direct vs Indirect BAC"],
+      ["BCWP", g(/^bcwp/i), n(t.v.ev), "BCWP (Budget) vs Total " + ev],
+      ["Actual Cost", g(/^actual cost \(pc\)/i), n(t.v.ac), "Actual Cost (PC) vs Total AC"],
+      ["Actual Direct Cost", g(/^actual direct cost/i), n(D.v.ac), "vs Direct AC"],
+      ["Actual In-Direct Cost", g(/^actual in-direct cost/i), n(I.v.ac), "vs Indirect AC"],
+      ["EAC", g(/^estimate at completion \(eac\) - /i), n(t.v.eac), "EAC without Sponsorship vs Total EAC"],
+      ["EAC Direct", g(/^estimate at completion \(eac\) direct/i), n(D.v.eac), "vs Direct EAC"],
+      ["EAC In-Direct", g(/^estimate at completion \(eac\) in-direct/i), n(I.v.eac), "vs Indirect EAC"],
+      ["VAC", g(/^profit variance in current budget/i), n(t.v.vac), "Profit Variance in current Budget vs Total VAC"],
+    ];
+    let k = 0;
+    const tr = rows.map(([lab, a, e, note, pc]) => {
+      let d = a == null || e == null ? null : a - e;
+      if (d != null){ d = pc ? Math.round(d * 100) / 100 : Math.round(d); if (d === 0) d = 0; }
+      const ok = d != null && Math.abs(d) <= (pc ? 0.01 : 1);
+      if (d != null && !ok) k++;
+      const f = pc ? (v => v == null ? "–" : v.toFixed(2) + "%") : fmt;
+      return `<tr><td class="lb">${lab}${note ? `<small>${esc(note)}</small>` : ""}</td><td class="v">${f(a)}</td><td class="v">${f(e)}</td>
+        <td class="v ${d != null && !ok ? "neg" : ""}">${d == null ? "–" : pc ? d.toFixed(2) + "%" : fmt(d)}</td>
+        <td class="st ${d == null ? "" : ok ? "good" : "bad"}">${d == null ? "n/a" : ok ? "OK" : "Diff"}</td></tr>`;
+    }).join("");
+    if (k) bad++;
+    return `<tr class="ph"><td colspan="5">${esc(p.name)} <span>— Grand Summary: ${esc(p.ex.name)}${k ? " · " + k + " difference" + (k > 1 ? "s" : "") : " · all match"}</span></td></tr>${tr}`;
+  }).join("");
+  const noEx = ps.filter(p => p.pl && !p.ex).map(p => p.name), noPl = ps.filter(p => !p.pl).map(p => p.name);
+  return `<div class="sheetwrap"><div class="sheet pl ck">
+    <div class="shead"><div class="co">Company : CONMIX<br>Department : Cost Control Dep.</div><div class="ttl">P&amp;L vs Grand Summary Check</div>${LOGO}</div>
+    <div class="pfdate">${both.length} project${both.length === 1 ? "" : "s"} checked · <b>${bad ? bad + " with differences" : "all match"}</b></div>
+    ${both.length ? `<table class="pft ckt"><tr class="hd"><th>Item</th><th>P&amp;L</th><th>Grand Summary</th><th>Difference</th><th>Check</th></tr>${blocks}</table>` : ""}
+    <div class="pfnote">Difference = P&amp;L − Grand Summary. OK when within 1 (0.01% for percentages).
+      ${noEx.length ? "<br>No Grand Summary loaded: " + noEx.map(esc).join(", ") + "." : ""}${noPl.length ? "<br>No P&amp;L loaded: " + noPl.map(esc).join(", ") + "." : ""}</div>
+  </div></div>`;
+}
+function fitPrint(){
+  const el = document.querySelector(".sheet"); if (!el) return;
+  const ex = el.classList.contains("ex"), pf = el.classList.contains("pf"), mm = 96 / 25.4;
+  if (el.classList.contains("an")){ el.style.setProperty("--pz", (Math.min(420 * mm / el.offsetWidth, 297 * mm / el.offsetHeight) * 0.975).toFixed(4)); return; }
+  if (pf){ el.style.setProperty("--pz", (Math.min((420 - 16) * mm / el.offsetWidth, (297 - 16) * mm / el.offsetHeight) * 0.985).toFixed(4)); return; }
+  const pw = ((ex ? 420 : 210) - 16) * mm, ph = (297 - 16) * mm;
+  let W = ex ? 1320 : 800;
+  el.style.removeProperty("--pw");
+  el.classList.add("pm");
+  let hgt = el.offsetHeight;
+  if (ex){ // widen the sheet for print so a tall sheet still fills the A3 landscape page
+    W = Math.round(Math.max(1320, Math.min(1800, hgt * pw / ph)));
+    el.style.setProperty("--pw", W + "px");
+    hgt = el.offsetHeight;
+  }
+  el.classList.remove("pm");
+  el.style.setProperty("--pz", (Math.min(pw / W, ph / hgt) * 0.985).toFixed(4));
+}
+/* every negative figure: red, in brackets, whole numbers rounded */
+const NEG_RE = /(^|[^\w.,%)])(?:-\s?(\d[\d,]*(?:\.\d+)?)(%?)|\((\d[\d,]*(?:\.\d+)?)(%?)\))(?![\w.,])/g;
+function markNegatives(root){
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  while (w.nextNode()) if (/\d/.test(w.currentNode.nodeValue)) nodes.push(w.currentNode);
+  for (const t of nodes){
+    const s = t.nodeValue; NEG_RE.lastIndex = 0;
+    if (!NEG_RE.test(s)) continue;
+    NEG_RE.lastIndex = 0;
+    const frag = document.createDocumentFragment(); let last = 0, m;
+    while ((m = NEG_RE.exec(s))){
+      const numStr = m[2] || m[4], pc = (m[2] ? m[3] : m[5]) || "", start = m.index + m[1].length;
+      const v = parseFloat(numStr.replace(/,/g, ""));
+      if (!v || !(m[2] || /[,.]/.test(numStr) || pc || numStr.length >= 4)) continue;
+      frag.appendChild(document.createTextNode(s.slice(last, start)));
+      const sp = document.createElement("span"); sp.className = "negv";
+      sp.textContent = "(" + (pc || t.parentElement.closest(".sheet.pf") ? numStr : Math.round(v).toLocaleString("en-US")) + pc + ")";
+      frag.appendChild(sp); last = m.index + m[0].length;
+    }
+    if (!last) continue;
+    frag.appendChild(document.createTextNode(s.slice(last)));
+    t.parentNode.replaceChild(frag, t);
+  }
+}
+function fitScreen(){
+  const sh = $("main").querySelector(".sheet.pf"); if (!sh) return;
+  sh.style.setProperty("--sz", 1);
+  const cs = getComputedStyle($("main")), av = $("main").clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+  sh.style.setProperty("--sz", Math.min(1, av / sh.offsetWidth).toFixed(4));
+}
+addEventListener("resize", () => { clearTimeout(fitScreen.t); fitScreen.t = setTimeout(fitScreen, 120); });
+function addVer(){ const v = document.querySelector(".ver"); $("main").querySelectorAll(".sheet").forEach(sh => { if (!sh.querySelector(".pver")) (sh.classList.contains("an") && sh.querySelector(".pfdate") || sh).insertAdjacentHTML("beforeend", `<div class="pver">CONMIX Project Reports ${esc(v ? v.textContent.trim() : "")}</div>`); }); }
+function render(){ gsStatus(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
+function renderInner(){
+  const ps = projects();
+  if (state.tab === "ck" && !$("ckbtn")) state.tab = "pl";
+  if (!ps.find(p => p.key === state.sel)) state.sel = ps.length ? ps[0].key : null;
+  renderSide(ps);
+  $("pagestyle").textContent = `@page{size:${state.tab === "ex" || state.tab === "pf" || state.tab === "an" ? "A3 landscape" : "A4 portrait"};margin:0}`;
+  $("xlsx").hidden = !(state.tab === "pf" || state.tab === "ck");
+  const sel = $("psel");
+  sel.disabled = !ps.length || state.tab === "pf" || state.tab === "ck" || state.tab === "an";
+  sel.innerHTML = ps.length ? ps.map(p => `<option value="${esc(p.key)}" ${p.key === state.sel ? "selected" : ""}>${esc(p.name)}${p.pl ? "" : " (Grand Summary only)"}</option>`).join("") : `<option>No projects loaded</option>`;
+  document.querySelectorAll(".topbar .tab").forEach(t => t.classList.toggle("on", t.dataset.t === state.tab));
+  const keys = monthKeys(), ms = $("msel");
+  ms.innerHTML = keys.length ? keys.slice().reverse().map(k => `<option value="${k}" ${k === state.month ? "selected" : ""}>${monthLabel(k)} · ${Object.keys(state.months[k].pl).length}</option>`).join("") : `<option>No data</option>`;
+  ms.disabled = !keys.length;
+  const notes = [], i = keys.indexOf(state.month), prev = i > 0 ? state.months[keys[i - 1]] : null;
+  if (prev){ const miss = Object.keys(prev.pl).filter(n => !state.pl[n]); if (miss.length) notes.push(`${monthLabel(state.month)}: ${Object.keys(state.pl).length} of ${Object.keys(state.pl).length + miss.length} projects loaded – missing ${miss.join(", ")} (loaded in ${monthLabel(keys[i - 1])}).`); }
+  const dbNote = DB.h && !DB.ok ? `<div class="msg info">Data file <b>${esc(DB.h.name)}</b> needs your permission to reconnect.<button class="btn" data-dbconnect>Reconnect</button></div>` : "";
+  const msgs = messages.length || notes.length || infos.length || dbNote ? `<div class="msgs">${dbNote}${infos.map(m => `<div class="msg info">${esc(m)}</div>`).join("")}${notes.map(m => `<div class="msg info">${esc(m)}</div>`).join("")}${messages.map(m => `<div class="msg">${esc(m)}</div>`).join("")}</div>` : "";
+  const p = ps.find(p => p.key === state.sel);
+  // the browser uses the page title as the default file name when saving as PDF
+  const safe = s => String(s).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+  document.title = p ? safe(p.name + " - " + (state.tab === "pl" ? "P&L Report" : "Grand Summary")
+    + (state.tab === "pl" && p.pl && p.pl.date ? " - " + p.pl.date : "")) : "CONMIX Project Reports";
+  if (p && state.tab === "ck"){
+    document.title = "P&L vs Grand Summary Check";
+    $("main").innerHTML = msgs + renderCK(ps);
+    return;
+  }
+  if (p && state.tab === "an"){
+    document.title = safe("Portfolio Analysis" + (Object.values(state.pl)[0] ? " - " + Object.values(state.pl).map(x => x.date).sort((a, b) => new Date(b) - new Date(a))[0] : ""));
+    $("main").innerHTML = msgs + renderAN(ps);
+    return;
+  }
+  if (p && state.tab === "pf"){
+    const ckT = state.pfv === "cmp" && cmpMonth();
+    document.title = ckT ? safe("Portfolio Month Comparison - " + monthLabel(state.month) + " vs " + monthLabel(ckT)) : safe("Portfolio Summary" + (Object.values(state.pl)[0] ? " - " + Object.values(state.pl).map(x => x.date).sort((a, b) => new Date(b) - new Date(a))[0] : ""));
+    $("main").innerHTML = msgs + renderPF(ps);
+    return;
+  }
+  if (!p){
+    $("main").innerHTML = msgs + `<div class="empty"><b>No reports loaded yet</b>Drop your Project P&amp;L and Grand Summary PDFs anywhere on this page.<br>Each file is read on this computer and the project is detected automatically.<br><button class="addbtn" data-add>Add PDF reports</button></div>`;
+    return;
+  }
+  const missing = t => `<div class="empty"><b>${t} not loaded for this project</b>Drop the PDF anywhere on this page, or use the edit (pencil) button at the top right.<br><button class="addbtn" data-add>Add PDF reports</button></div>`;
+  const body = state.tab === "pl" ? (p.pl ? renderPL(p.pl) : missing("P&amp;L report")) : (p.ex ? renderEX(p.ex, ps) : missing("Grand Summary"));
+  $("main").innerHTML = msgs + body;
+}
+
+/* ===== Analysis tab ===== */
+const AN_C = { navy:"#124e5c", ink:"#1d2433", ink2:"#667085", axis:"#d0d5dd", grid:"#eef0f4", dir:"#1f9e89", ind:"#e0a800", budget:"#b9cbe8",
+  bad:"#c4352b", good:"#2a8a57", warn:"#d99a1c", gray:"#98a2b3" };
+const anM = (v, d = 1) => v == null || !isFinite(v) ? "" : (v < 0 ? "(" : "") + Math.abs(v / 1e6).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) + (v < 0 ? ")" : "");
+const anP = (v, d = 1) => v == null || !isFinite(v) ? "" : (v < 0 ? "(" : "") + Math.abs(v).toFixed(d) + "%" + (v < 0 ? ")" : "");
+const anMonths = (a, b) => { const x = new Date(a), y = new Date(b); return isNaN(x) || isNaN(y) ? null : (y - x) / 864e5 / 30.44; };
+function anData(ps){
+  return ps.filter(p => p.pl).map(p => {
+    const g = re => { const x = num(plGet(p.pl, re)); return isNaN(x) ? null : x; }, t = re => plGet(p.pl, re);
+    const B = g(/^estimated current project value without vat/i), bd = g(/^current budget direct/i), bi = g(/^current budget in-direct/i),
+      eacD = g(/^estimate at completion \(eac\) direct/i), eacI = g(/^estimate at completion \(eac\) in-direct/i),
+      ac = g(/^actual cost \(pc\)/i), acI = g(/^actual in-direct cost/i), C = g(/^earned value \(selling price\) - /i),
+      ctcD = g(/^cost to complete \(ctc\) direct/i), ctcI = g(/^cost to complete \(ctc\) in-direct/i), bcwp = g(/^bcwp/i);
+    const dur = anMonths(t(/^contractual project start/i), t(/^contractual finish date/i)), late = anMonths(t(/^contractual finish date/i), t(/^expected finish date/i));
+    const prog = g(/^progress till/i), cpi = g(/^current cpi/i);
+    const d = {
+      name: p.name, B, bgp: g(/^current budgeted gross profit$/i), gp: g(/^eac gross profit$/i), rk: g(/^risk contingency/i) || 0,
+      bgpPct: g(/^current budgeted gross profit %/i), gpPct: g(/^eac gross profit %/i),
+      dVac: bd != null && eacD != null ? bd - eacD : null, iVac: bi != null && eacI != null ? bi - eacI : null,
+      cpi: cpi == null ? null : cpi > 3 ? cpi / 100 : cpi, prog: prog == null ? null : prog <= 1.5 ? prog * 100 : prog,
+      bi, eacI, acI, C, ac, bcwp, delay: late == null ? null : Math.max(0, late),
+      remBud: bd != null && bi != null && bcwp != null ? bd + bi - bcwp : null, cv: bcwp != null && ac != null ? bcwp - ac : null, ctc: ctcD != null || ctcI != null ? (ctcD || 0) + (ctcI || 0) : null,
+      r1: bi != null && B ? bi / B * 100 : null, r2: acI != null && C ? acI / C * 100 : null, r3: eacI != null && B ? eacI / B * 100 : null
+    };
+    d.vac = d.dVac == null && d.iVac == null ? null : (d.dVac || 0) + (d.iVac || 0);
+    d.ahead = d.remBud != null && d.ctc != null ? d.remBud - d.ctc : null;
+    d.delayCost = d.delay && bi && dur ? -d.delay * bi / dur : 0;
+    return d;
+  });
+}
+const anList = a => a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const anB = a => anList(a.map(x => "<b>" + esc(x) + "</b>"));
+function renderAN(ps){
+  const D = anData(ps), S = k => D.reduce((a, d) => a + (d[k] || 0), 0);
+  const latest = D.length ? Object.values(state.pl).map(x => x.date).sort((a, b) => new Date(b) - new Date(a))[0] : "";
+  const kp = (l, v, s, neg) => `<div class="ank"><div class="l">${l}</div><div class="v ${neg ? "neg" : ""}">${v}</div><div class="s">${s}</div></div>`;
+  const card = (n, t, q, body, ins, ctl = "", cls = "") => `<div class="anc ${cls}"><h3><span class="n">${n}</span>${t}${ctl}</h3><div class="q">${q}</div>${body}<div class="ins">${ins}</div></div>`;
+  const ch = id => `<div class="anchart" id="${id}"></div>`;
+  const B = S("B"), dv = S("dVac"), iv = S("iVac"), tv = dv + iv, bgp = S("bgp"), gp = S("gp");
+  const byVac = D.filter(d => d.vac < 0).sort((a, b) => a.vac - b.vac);
+  let acc = 0; const top = []; for (const d of byVac){ if (acc / tv >= 0.8) break; acc += d.vac; top.push(d.name); }
+  const flip = D.filter(d => d.bgpPct > 0 && d.gpPct < 0), ero = D.filter(d => d.bgpPct != null && d.gpPct != null).sort((a, b) => (a.gpPct - a.bgpPct) - (b.gpPct - b.bgpPct))[0];
+  const indLed = D.filter(d => d.vac < 0 && Math.min(0, d.iVac || 0) < Math.min(0, d.dVac || 0)).map(d => d.name);
+  const one = D.find(d => d.name === state.anb), F = one ? [one] : D, Sf = k => F.reduce((a, d) => a + (d[k] || 0), 0), fv = Sf("dVac") + Sf("iVac"), fd = Sf("dVac"), fr = Sf("rk");
+  const ctl = `<select class="ansel" data-anb>${["", ...D.map(d => d.name)].map(n => `<option value="${esc(n)}" ${n === (one ? one.name : "") ? "selected" : ""}>${n ? esc(n) : "All projects"}</option>`).join("")}</select>`;
+  const cpiT = S("ac") ? S("bcwp") / S("ac") : null, early = D.filter(d => d.prog != null && d.prog < 70);
+  const dl = D.filter(d => d.delay != null), avgDelay = dl.length ? dl.reduce((a, d) => a + d.delay, 0) / dl.length : null, nLate = D.filter(d => d.delay >= 1).length;
+  const r1 = S("bi") / B * 100, r3 = S("eacI") / B * 100;
+  const locked = D.filter(d => d.prog >= 80 && d.cpi < 0.95).sort((a, b) => a.cpi - b.cpi).map(d => d.name);
+  const recov = D.filter(d => d.prog < 30 && d.cpi < 1).sort((a, b) => b.B - a.B).slice(0, 3).map(d => d.name);
+  const rem = D.filter(d => d.ahead != null), remT = rem.reduce((a, d) => a + d.ahead, 0);
+  const aheadTop = rem.filter(d => d.ahead < 0).sort((a, b) => a.ahead - b.ahead).slice(0, 2), aheadOk = rem.filter(d => d.ahead > 0).map(d => d.name);
+  const gaps = D.filter(d => d.r3 != null && d.r1 != null).sort((a, b) => (b.r3 - b.r1) - (a.r3 - a.r1)), above = gaps.filter(d => d.r3 > d.r1).length;
+  const lateL = D.filter(d => d.delay >= 6).sort((a, b) => b.delay - a.delay);
+  const kpis = kp("Budgeted Gross Profit", anM(bgp) + "M", anP(bgp / B * 100, 2) + " of contract")
+    + kp("EAC Gross Profit", anM(gp) + "M", anP(gp / B * 100, 2) + " of contract · " + D.filter(d => d.gp < 0).length + " projects at a loss", gp < bgp)
+    + kp("VAC", anM(tv) + "M", "Direct " + anM(dv) + "M · Indirect " + anM(iv) + "M", tv < 0)
+    + kp("Portfolio CPI", cpiT ? cpiT.toFixed(2) : "", D.filter(d => d.cpi < 1).length + " of " + D.length + " projects below 1.00", cpiT < 1)
+    + kp("Indirect % At Completion", anP(r3), "vs " + anP(r1) + " Indirect % in Contract", r3 > r1)
+    + kp("Average delay", avgDelay == null ? "" : avgDelay.toFixed(1) + " months", nLate + " of " + D.length + " projects late", avgDelay >= 1);
+  const sh = g => g <= 0 ? "#eaf5ee" : g < 3 ? "#fdeccc" : g < 5 ? "#f9c9a6" : "#f08c6c";
+  const dly = (v, pre = "") => `<td><span class="c" style="background:${v == null ? "transparent" : v >= 6 ? "#f9c9a6" : v >= 1 ? "#fdeccc" : "#eaf5ee"}">${v == null ? "" : pre + v.toFixed(1) + " mo"}</span></td>`;
+  const cell = (v, base) => `<td><span class="c" style="background:${base == null ? "#fdf1ec" : sh(v - base)}">${anP(v)}</span></td>`;
+  const mx = `<table class="anmx"><tr><th>Project</th><th data-tip="Current Budget In-Direct ÷ Est. Current Project Value excl. VAT">Indirect % in Contract<i class="tipi">i</i></th><th data-tip="Actual In-Direct Cost ÷ Earned Value excl. VAT">Indirect % Actual<i class="tipi">i</i></th><th data-tip="EAC In-Direct ÷ Est. Current Project Value excl. VAT">Indirect % At Completion<i class="tipi">i</i></th><th data-tip="At Completion − in Contract">Gap<i class="tipi">i</i></th><th data-tip="Current Budget In-Direct − EAC In-Direct">Indirect VAC<i class="tipi">i</i></th><th data-tip="Expected − Contractual Finish">Delay<i class="tipi">i</i></th></tr>`
+    + gaps.map(d => `<tr><td class="mn">${esc(d.name)}</td>${cell(d.r1)}${cell(d.r2, d.r1)}${cell(d.r3, d.r1)}<td><span class="c g ${d.r3 - d.r1 > 0 ? "bad" : "ok"}">${d.r3 - d.r1 > 0 ? "+" : ""}${(d.r3 - d.r1).toFixed(1)} pts</span></td><td><span class="c g ${d.iVac < 0 ? "bad" : "ok"}">${anM(d.iVac)}M</span></td>${dly(d.delay)}</tr>`).join("")
+    + `<tr class="tot"><td class="mn">Portfolio</td>${cell(r1)}${cell(S("acI") / S("C") * 100, r1)}${cell(r3, r1)}<td><span class="c g ${r3 - r1 > 0 ? "bad" : "ok"}">${r3 - r1 > 0 ? "+" : ""}${(r3 - r1).toFixed(1)} pts</span></td><td><span class="c g ${iv < 0 ? "bad" : "ok"}">${anM(iv)}M</span></td>${dly(avgDelay, "avg ")}</tr></table>
+    <div class="anlg"><b>Shading vs Indirect % in Contract:</b><span><i style="background:#eaf5ee"></i>At or below</span><span><i style="background:#fdeccc"></i>Up to +3 pts</span><span><i style="background:#f9c9a6"></i>+3 to +5 pts</span><span><i style="background:#f08c6c"></i>Above +5 pts</span><em style="flex-basis:100%;height:0"></em><b>Delay:</b><span><i style="background:#eaf5ee"></i>On time</span><span><i style="background:#fdeccc"></i>1–6 months</span><span><i style="background:#f9c9a6"></i>6+ months</span></div>`;
+  const body = card(1, "Profit bridge", (one ? esc(one.name) + ": " : "Portfolio: ") + "Budgeted GP to EAC GP, split into Direct and Indirect variance, then Risk Contingency added", ch("an1"),
+      fv < 0 ? `Overruns take <b>${anM(-fv)}M</b> off budgeted profit; <b>${Math.round(fd / fv * 100)}%</b> comes from direct work. Risk contingency covers <b>${Math.round(fr / -fv * 100)}%</b> of the loss.` : `No net overrun${one ? " on this project" : " across the portfolio"}: variance adds <b>${anM(fv)}M</b> to budgeted profit.`, ctl)
+    + card(2, "VAC by project: Direct vs Indirect", "Variance at completion (SAR M); hover a bar for the Direct / Indirect share", ch("an2"),
+      (top.length ? `${anB(top)} account for <b>${Math.round(acc / tv * 100)}%</b> of the portfolio overrun. ` : "No project is forecast to overrun. ") + (indLed.length ? `Indirect is the bigger part at ${anB(indLed)}.` : ""))
+    + card(3, "Margin erosion", "Current Budget GP % vs EAC GP %; sorted by erosion", ch("an3"),
+      (flip.length ? `<b>${flip.length} project${flip.length > 1 ? "s" : ""}</b> move from a budgeted profit to a forecast loss. ` : "No project moves from budgeted profit to a forecast loss. ") + (ero ? `Largest erosion: <b>${esc(ero.name)}</b>, ${(ero.bgpPct - ero.gpPct).toFixed(1)} pts.` : ""))
+    + card(4, "Cost efficiency (CPI)", "Distance of each project's CPI from 1.00; grey % beside each name = progress to date", ch("an5"),
+      (locked.length ? `${anB(locked)} ${locked.length > 1 ? "are" : "is"} 80%+ complete with CPI below 0.95 – that loss is largely locked in. ` : "") + (recov.length ? `${anB(recov)} ${recov.length > 1 ? "are" : "is"} early with CPI below 1.00, so recovery there still pays.` : ""))
+    + card(5, "Indirect cost ratios and delay", "Indirect % in Contract · Indirect % Actual · Indirect % At Completion, with Indirect VAC and delay; sorted by gap", mx,
+      `<b>${above} of ${gaps.length}</b> projects have Indirect % At Completion above Indirect % in Contract.` + (gaps.length ? ` Biggest gaps: ${anB(gaps.slice(0, 3).map(d => d.name))}.` : "") + (lateL.length ? ` Most delayed: ${anB(lateL.slice(0, 3).map(d => d.name + " (" + Math.round(d.delay) + " mo)"))}.` : ""), "", "")
+    + card(6, "Remaining work: budget vs cost to complete", "Budget left for the work not yet done vs forecast cost to complete. <b style=\"color:#c4352b\">Red = Remaining variance</b> (remaining budget − cost to complete)", ch("an6"),
+      `The remaining work is forecast to ${remT < 0 ? "overrun" : "come in under budget"} by a net <b>${anM(remT)}M</b>` + (aheadTop.length ? `, mostly ${anB(aheadTop.map(d => d.name + " " + anM(d.ahead) + "M"))}` : "") + "." + (aheadOk.length ? ` ${anB(aheadOk)} forecast to finish the rest under budget.` : ""))
+;
+  return `<div class="sheetwrap"><div class="sheet an">
+    <div class="pfhead"><div><div class="co">CONMIX · Cost Control Dep.</div><div class="ttl">Portfolio Analysis</div></div>
+      <div class="pfr"><div class="pfdate">${latest ? "Report Date<br><b>" + esc(latest) + "</b><br>" : ""}<span class="pfunit">Amounts in SAR Millions</span></div>${LOGO}</div></div>
+    <div class="ankp">${kpis}</div><div class="angrid">${body}</div></div></div>`;
+}
+let anCharts = [];
+function drawAN(ps){
+  anCharts.forEach(c => c.dispose()); anCharts = [];
+  if (state.tab !== "an" || typeof echarts === "undefined") return;
+  const D = anData(ps), C = AN_C, S = k => D.reduce((a, d) => a + (d[k] || 0), 0);
+  const m = v => v == null ? null : +(v / 1e6).toFixed(2);
+  const ax = v => (v < 0 ? "(" : "") + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 2 }) + (v < 0 ? ")" : "");
+  const LG = { top: 0, right: 0, icon: "roundRect", itemWidth: 12, itemHeight: 8, itemGap: 16, textStyle: { color: C.ink2, fontSize: 12 } };
+  const base = { animation: false, textStyle: { fontFamily: "Segoe UI, Arial", color: C.ink }, grid: { left: 4, right: 28, top: 40, bottom: 6, containLabel: true },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: "rgba(90,40,20,.05)" } }, backgroundColor: "#fff", borderColor: C.axis, textStyle: { color: C.ink, fontSize: 12 },
+      valueFormatter: v => typeof v === "number" ? ax(v) : v } };
+  const vAx = (o = {}) => ({ type: "value", axisLabel: { color: C.ink2, fontSize: 11, formatter: ax }, splitLine: { lineStyle: { color: C.grid } }, axisLine: { show: false }, axisTick: { show: false }, nameTextStyle: { color: C.ink2, fontSize: 11.5, fontWeight: 600 }, ...o });
+  const cAx = (d, o = {}) => ({ type: "category", data: d, axisTick: { show: false }, axisLine: { lineStyle: { color: C.axis } }, ...o, axisLabel: { color: C.ink, fontSize: 12, margin: 10, interval: 0, ...(o.axisLabel || {}) } });
+  const lbl = { fontSize: 11.5, fontWeight: 700, color: C.ink };
+  const mk = (id, opt) => { const el = $(id); if (!el) return; const c = echarts.init(el, null, { renderer: "svg" }); c.setOption(opt); anCharts.push(c); };
+  const zero = { type: "line", markLine: { silent: true, symbol: "none", lineStyle: { color: C.ink2, width: 1 }, label: { show: false }, data: [{ xAxis: 0 }] } };
+  {
+    const one = D.find(d => d.name === state.anb), F = one ? [one] : D, Sf = k => F.reduce((a, d) => a + (d[k] || 0), 0);
+    const bg = m(Sf("bgp")), dv = m(Sf("dVac")), iv = m(Sf("iVac")), eg = m(Sf("gp")), rk = m(Sf("rk"));
+    const st = [["Budgeted GP", bg, "t", C.navy], ["Direct VAC", dv, "d", C.dir], ["Indirect VAC", iv, "d", C.ind], ["EAC GP", eg, "t", C.navy], ["Risk Contingency", rk, "d", C.good], ["GP + Risk", +(eg + rk).toFixed(2), "t", C.navy]];
+    let run = 0; const wf = st.map(([, v, k, col], i) => { const a = k === "t" ? 0 : run, b = k === "t" ? v : run + v; run = b; return { value: [i, Math.min(a, b), Math.max(a, b), v], itemStyle: { color: col } }; });
+    mk("an1", { ...base, tooltip: { show: false }, xAxis: cAx(st.map(s => s[0]), { axisLabel: { color: C.ink, fontSize: 12, interval: 0 } }), yAxis: vAx({ name: "SAR M", nameGap: 14 }),
+      series: [{ type: "custom", encode: { x: 0, y: [1, 2] }, data: wf, renderItem: (p, api) => { const lo = api.coord([api.value(0), api.value(1)]), hi = api.coord([api.value(0), api.value(2)]), w = api.size([1, 0])[0] * 0.5;
+          return { type: "rect", shape: { x: lo[0] - w / 2, y: hi[1], width: w, height: Math.max(1, lo[1] - hi[1]), r: 3 }, style: { fill: api.visual("color") } }; } },
+        { type: "scatter", symbolSize: 0, silent: true, data: wf.map(d => { const below = d.value[2] <= 0; return { value: [d.value[0], below ? d.value[1] : d.value[2], d.value[3]], label: { position: below ? "bottom" : "top" } }; }),
+          label: { show: true, ...lbl, formatter: p => anM(p.value[2] * 1e6) } },
+        { type: "line", silent: true, markLine: { silent: true, symbol: "none", lineStyle: { color: C.ink2, width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } }] });
+    const s2 = D.filter(d => d.vac != null).sort((a, b) => b.vac - a.vac), sp = Math.max(1, ...s2.map(d => Math.abs(d.vac) / 1e6));
+    const shr = (d, k) => { const a = Math.min(0, d.dVac || 0), b = Math.min(0, d.iVac || 0), v = k === "d" ? a : b; if (d.vac >= 0 || a + b === 0 || !v) return ""; return Math.round(v / (a + b) * 100) + "% of overrun"; };
+    const tip2 = { ...base.tooltip, formatter: ps => { const d = s2[ps[0].dataIndex]; return `<b>${esc(d.name)}</b><br>` + ps.filter(p => p.seriesName === "Direct" || p.seriesName === "Indirect").map(p => { const k = p.seriesName === "Direct" ? "d" : "i", sh = shr(d, k); return `${p.marker}${p.seriesName}: <b>${anM((k === "d" ? d.dVac : d.iVac))}M</b>${sh ? " · " + sh : ""}`; }).join("<br>") + `<br>Total VAC: <b>${anM(d.vac)}M</b>`; } };
+    mk("an2", { ...base, tooltip: tip2, legend: { ...LG, data: ["Direct", "Indirect"] }, grid: { ...base.grid, right: 16 }, yAxis: cAx(s2.map(d => d.name), { axisLine: { show: false } }), xAxis: vAx({ min: v => Math.floor(v.min * 1.22 / 50) * 50, max: v => Math.max(50, Math.ceil(v.max * 1.15 / 50) * 50) }),
+      series: [{ name: "Direct", type: "bar", stack: "v", barWidth: "58%", barMaxWidth: 18, data: s2.map(d => m(d.dVac)), itemStyle: { color: C.dir }, },
+        { name: "Indirect", type: "bar", stack: "v", data: s2.map(d => m(d.iVac)), itemStyle: { color: C.ind }, },
+        { name: "Total", type: "scatter", symbolSize: 0, tooltip: { show: false }, label: { show: true, distance: 6, ...lbl, formatter: p => anM(s2[p.dataIndex].vac) },
+          data: s2.map(d => ({ value: [d.vac < 0 ? m(Math.min(0, d.dVac) + Math.min(0, d.iVac)) : m(Math.max(0, d.dVac) + Math.max(0, d.iVac)), d.name], label: { position: d.vac < 0 ? "left" : "right" } })) }, zero] });
+    const s3 = D.filter(d => d.bgpPct != null && d.gpPct != null).sort((a, b) => (a.gpPct - a.bgpPct) - (b.gpPct - b.bgpPct));
+    mk("an3", { ...base, legend: { ...LG, icon: "circle", itemWidth: 9, itemHeight: 9, data: ["Current Budget GP %", "EAC GP %"] }, grid: { ...base.grid, right: 20 },
+      tooltip: { ...base.tooltip, valueFormatter: v => typeof v === "number" ? anP(v) : v },
+      yAxis: cAx(s3.map(d => d.name), { inverse: true, axisLine: { show: false } }), xAxis: vAx({ axisLabel: { color: C.ink2, fontSize: 11, formatter: v => v + "%" } }),
+      series: [{ type: "custom", silent: true, tooltip: { show: false }, encode: { x: [0, 1], y: 2 }, data: s3.map((d, i) => [d.bgpPct, d.gpPct, i]),
+          renderItem: (p, api) => { const a = api.coord([api.value(0), api.value(2)]), b = api.coord([api.value(1), api.value(2)]); return { type: "line", shape: { x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, style: { stroke: "#d6dce6", lineWidth: 4, lineCap: "round" } }; } },
+        { name: "Current Budget GP %", type: "scatter", symbolSize: 10, data: s3.map(d => [d.bgpPct, d.name]), itemStyle: { color: C.gray } },
+        { name: "EAC GP %", type: "scatter", symbolSize: 12, itemStyle: { color: C.dir }, label: { show: true, ...lbl, formatter: p => anP(p.value[0]) },
+          data: s3.map(d => ({ value: [d.gpPct, d.name], itemStyle: { color: d.gpPct < 0 ? C.bad : C.dir }, label: { position: d.gpPct < d.bgpPct ? "left" : "right", distance: 8 } })) }, zero] });
+    const s5 = D.filter(d => d.cpi != null).sort((a, b) => a.cpi - b.cpi), lo = Math.min(0.6, Math.floor(Math.min(...s5.map(d => d.cpi), 1) * 10) / 10), hi = Math.max(1.2, Math.ceil(Math.max(...s5.map(d => d.cpi), 1) * 10) / 10);
+    mk("an5", { ...base, grid: { ...base.grid, right: 30 }, tooltip: { ...base.tooltip, valueFormatter: v => typeof v === "number" ? v.toFixed(2) : v },
+      yAxis: cAx(s5.map(d => d.name), { inverse: true, axisLine: { show: false }, axisLabel: { margin: 10, formatter: (v, i) => `{n|${v}}  {g|${s5[i].prog == null ? "" : s5[i].prog.toFixed(0) + "%"}}`, rich: { n: { fontSize: 12, color: C.ink }, g: { fontSize: 10.5, color: C.ink2 } } } }),
+      xAxis: vAx({ min: lo, max: hi, interval: 0.1, axisLabel: { color: C.ink2, fontSize: 11, formatter: v => v.toFixed(2) } }),
+      series: [{ type: "custom", silent: true, tooltip: { show: false }, encode: { x: 0, y: 1 }, data: s5.map((d, i) => [d.cpi, i]),
+          renderItem: (p, api) => { const a = api.coord([1, api.value(1)]), b = api.coord([api.value(0), api.value(1)]); return { type: "line", shape: { x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, style: { stroke: api.value(0) >= 1 ? "#a7d7bb" : api.value(0) >= 0.95 ? "#f1d39a" : "#efb3ad", lineWidth: 6, lineCap: "round" } }; } },
+        { name: "CPI", type: "scatter", symbolSize: 13, data: s5.map(d => ({ value: [+d.cpi.toFixed(2), d.name], itemStyle: { color: d.cpi >= 1 ? C.good : d.cpi >= 0.95 ? C.warn : C.bad, borderColor: "#fff", borderWidth: 2 }, label: { position: d.cpi >= 1 ? "right" : "left" } })),
+          label: { show: true, ...lbl, fontSize: 12, distance: 8, formatter: p => p.value[0].toFixed(2) },
+          markLine: { silent: true, symbol: "none", lineStyle: { color: C.navy, type: "dashed", width: 1.5 }, label: { position: "start", formatter: "CPI 1.00", color: C.navy, fontSize: 11, fontWeight: 600 }, data: [{ xAxis: 1 }] } }] });
+    const e = D.filter(d => d.remBud != null && d.ctc != null).sort((a, b) => a.ahead - b.ahead);
+    mk("an6", { ...base, legend: LG,
+      tooltip: { ...base.tooltip, formatter: ps => { const d = e[ps[0].dataIndex]; return `<b>${esc(d.name)}</b><br>` + ps.map(p => `${p.marker}${p.seriesName}: <b>${anM(p.value * 1e6)}M</b>`).join("<br>") + `<br><span style="color:${d.ahead < 0 ? C.bad : C.good}">●</span> Remaining variance: <b style="color:${d.ahead < 0 ? C.bad : C.good}">${anM(d.ahead)}M</b>`
+        + `<div style="border-top:1px solid ${C.grid};margin:4px 0"></div><span style="color:${C.gray}">●</span> Current variance (CV): <b style="color:${d.cv < 0 ? C.bad : C.good}">${anM(d.cv)}M</b><br><span style="color:${C.navy}">●</span> VAC = CV + Remaining: <b style="color:${d.vac < 0 ? C.bad : C.good}">${anM((d.cv || 0) + d.ahead)}M</b>`; } }, grid: { ...base.grid, right: 64 }, yAxis: cAx(e.map(d => d.name), { inverse: true, axisLine: { show: false } }), xAxis: vAx(),
+      series: [{ name: "Remaining budget", type: "bar", barGap: "12%", barWidth: "30%", barMaxWidth: 12, data: e.map(d => m(d.remBud)), itemStyle: { color: C.budget, borderRadius: [0, 3, 3, 0] } },
+        { name: "Cost to complete", type: "bar", barWidth: "30%", barMaxWidth: 12, data: e.map(d => m(d.ctc)), itemStyle: { color: C.dir, borderRadius: [0, 3, 3, 0] },
+          label: { show: true, position: "right", fontSize: 11.5, fontWeight: 700, formatter: p => anM(e[p.dataIndex].ahead), color: C.bad } }] });
+    { const c6 = anCharts[anCharts.length - 1]; if (c6 && c6.getDom().id === "an6") c6.setOption({ series: [{}, { data: e.map(d => ({ value: m(d.ctc), label: { color: d.ahead < 0 ? C.bad : C.good } })) }] }); }
+    const s8 = D.filter(d => d.delay != null && d.iVac != null);
+    mk("an8", { ...base, tooltip: { trigger: "item", backgroundColor: "#fff", borderColor: C.axis, textStyle: { color: C.ink, fontSize: 12 }, formatter: p => `<b>${esc(p.name)}</b><br>Delay ${p.value[0].toFixed(1)} months<br>Indirect VAC ${anM(p.value[1] * 1e6)}M` },
+      grid: { ...base.grid, bottom: 28, top: 16, left: 40 }, xAxis: vAx({ name: "Delay (months)", nameLocation: "middle", nameGap: 28, min: 0 }),
+      yAxis: vAx({ name: "Indirect VAC (SAR M)", nameLocation: "middle", nameGap: 48, nameRotate: 90 }),
+      series: [{ type: "scatter", symbolSize: 14, data: s8.map(d => ({ value: [+d.delay.toFixed(1), m(d.iVac)], name: d.name })), itemStyle: { color: C.ind, borderColor: "#fff", borderWidth: 2 },
+        label: { show: true, position: "right", fontSize: 11, color: C.ink, formatter: p => p.value[0] >= 6 || p.value[1] <= -50 ? p.name : "" }, labelLayout: { hideOverlap: true } }] });
+  }
+}
+addEventListener("resize", () => anCharts.forEach(c => c.resize()));
+function anFit(){ anCharts.forEach(c => { const d = c.getDom(); c.resize({ width: d.clientWidth, height: d.clientHeight, animation: { duration: 0 } }); const z = c.getZr && c.getZr(); if (z && z.flush) z.flush(); }); }
+function anPrep(){ const el = document.querySelector(".sheet.an"); if (!el || el.classList.contains("anprint")) return;
+  el.classList.add("anprint"); el.style.width = "2200px"; void el.offsetHeight; anFit();
+  for (let k = 0; k < 5; k++){ const w = Math.round(el.offsetHeight * 420 / 297); if (Math.abs(w - el.offsetWidth) < 6) break; el.style.width = w + "px"; void el.offsetHeight; anFit(); }
+  fitPrint(); }
+function anUnprep(){ const el = document.querySelector(".sheet.an"); if (!el || !el.classList.contains("anprint")) return; el.classList.remove("anprint"); el.style.width = ""; anFit(); fitPrint(); }
+addEventListener("beforeprint", anPrep);
+addEventListener("afterprint", anUnprep);
+
+/* ---------- events ---------- */
+$("plist").addEventListener("click", e => {
+  const rm = e.target.closest(".rm");
+  if (rm){
+    const p = projects().find(p => p.key === rm.dataset.rm);
+    if (p && confirm('Remove "' + p.name + '" and its loaded reports from this page?')){
+      touch(); if (p.pl) delete state.pl[p.pl.name];
+      if (p.ex) delete state.ex[p.ex.name];
+      save(); render();
+    }
+    return;
+  }
+  const el = e.target.closest(".pitem"); if (el){ state.sel = el.dataset.k; save(); render(); } });
+$("main").addEventListener("change", e => { if (e.target.matches("[data-anb]")){ state.anb = e.target.value; save(); render(); }
+  if (e.target.matches("[data-cmpa]")){ useMonth(e.target.value); messages = []; infos = []; save(); render(); }
+  if (e.target.matches("[data-cmpb]")){ state.cmp = e.target.value; save(); render(); } });
+$("main").addEventListener("click", e => { const b = e.target.closest("[data-pfv],[data-plv]"); if (!b) return;
+  if (b.dataset.pfv) state.pfv = b.dataset.pfv; else state.plv = b.dataset.plv; save(); render(); });
+$("main").addEventListener("click", e => { const b = e.target.closest("[data-anp]"); if (b){ state.anp = +b.dataset.anp; save(); render(); } });
+document.querySelector(".topbar").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t){ state.tab = t.dataset.t; save(); render(); } });
+$("psel").addEventListener("change", e => { state.sel = e.target.value; save(); render(); });
+$("msel").addEventListener("change", e => { useMonth(e.target.value); messages = []; infos = []; save(); render(); });
+$("dbopen").addEventListener("click", dbOpen);
+$("dbnew").addEventListener("click", dbNew);
+$("jsonout").addEventListener("click", jsonExport);
+$("jsonin").addEventListener("click", () => $("jsonfile").click());
+if ($("gsdlg")){ // not in a copy saved to send to someone
+$("gsq").addEventListener("click", () => { if (GQ && GQ.st === "pop") return; gsQuick(); });
+$("gsqpop").addEventListener("click", e => {
+  if (e.target.closest("[data-gqx]")){ GQ = null; gqRender(); return; }
+  if (e.target.closest("[data-gqundo]")){ gqUndo(); return; }
+  const c = e.target.closest("[data-gqch]"); if (c){ GQ.ask[+c.dataset.gqch].ch = c.dataset.v; gqRender(); return; }
+  if (e.target.closest("[data-gqgo]")){ gqApply(); return; }
+  if (e.target.closest("[data-gqfull]")){ const b = GQ.buf; GQ = null; gqRender(); gsOpen(async () => b, "Google Sheet", true); }
+});
+$("gsgo").addEventListener("click", gsRefresh);
+$("gsurl").addEventListener("change", e => { state.gs = Object.assign(state.gs || {}, { url:e.target.value.trim() }); save(); });
+$("gsfile").addEventListener("click", () => $("gsxlsx").click());
+$("gsxlsx").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) gsOpen(() => f.arrayBuffer(), f.name, false); });
+$("gsdlg").addEventListener("click", e => {
+  if (e.target === $("gsdlg") || e.target.closest("[data-gsx]")){ GS = null; gsRender(); return; }
+  const t = e.target.closest("[data-gstk]"); if (t){ const r = (GS.rows = GS.rows || {})[t.dataset.gstk] = GS.rows[t.dataset.gstk] || {}; r[t.dataset.l] = !r[t.dataset.l]; gsRender(); return; }
+  const b = e.target.closest("[data-gsch]");
+  if (b && b.dataset.gsch === "vr"){ const x = gsModel().ver.find(v => v.c.name === b.dataset.k); GS.rows = GS.rows || {}; GS.rows[b.dataset.k] = {}; if (b.dataset.v === "use") x.diffs.forEach(d => GS.rows[b.dataset.k][d.label] = true); gsRender(); return; }
+  if (b){ GS.ch[b.dataset.gsch][b.dataset.k] = b.dataset.v; gsRender(); return; }
+  const a = e.target.closest("[data-gsall]"); if (a){ GS.all = Object.assign(GS.all || {}, { [a.dataset.gsall]:1 }); gsRender(); return; }
+  if (e.target.closest("[data-gsmore]")){ GS.more = !GS.more; gsRender(); return; }
+  if (e.target.closest("[data-gsgo]")) gsApply();
+});
+$("gsdlg").addEventListener("change", e => { const s = e.target.closest("[data-gstab]"); if (s){ GS[s.dataset.gstab] = s.value; GS.ch[s.dataset.gstab] = {}; if (s.dataset.gstab === "v") GS.rows = {}; gsRender(); } });
+}
+$("jsonfile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) jsonImport(f); });
+document.addEventListener("click", e => { if (e.target.closest("[data-dbconnect]") && DB.h) dbAttach(DB.h, true); });
+(async () => { if (!DB.supported) return dbStatus(); const h = await kvGet("dbHandle"); if (h) await dbAttach(h, false); else dbStatus(); render(); })();
+$("main").addEventListener("click", e => {
+  if (e.target.closest("[data-add]")) $("file").click();
+  const r = e.target.closest(".pft tr[data-k]");
+  if (r){ const p = projects().find(q => q.key === r.dataset.k); if (p){ state.sel = p.key; state.tab = p.pl ? "pl" : "ex"; save(); render(); window.scrollTo(0, 0); } }
+});
+const setEdit = on => document.body.classList.toggle("editing", on);
+$("edit").addEventListener("click", () => setEdit(!document.body.classList.contains("editing")));
+if ($("ckbtn")) $("ckbtn").addEventListener("click", () => { state.tab = "ck"; save(); setEdit(false); render(); window.scrollTo(0, 0); });
+$("pclose").addEventListener("click", () => setEdit(false));
+$("scrim").addEventListener("click", () => setEdit(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (GQ && GQ.st !== "busy"){ GQ = null; gqRender(); } else if (GS){ GS = null; gsRender(); } else setEdit(false); } });
+function buildCopy(){
+  const doc = document.documentElement.cloneNode(true);
+  const q = s => doc.querySelector(s);
+  ["#main", "#plist", "#psel", "#pagestyle"].forEach(s => { const el = q(s); if (el) el.innerHTML = ""; });
+  q("body").removeAttribute("class");
+  const ck = q("#ckbtn"); if (ck) ck.remove();
+  [".gsbox2", "#gsdlg", "#gsq", "#gsqpop"].forEach(s => { const el = q(s); if (el) el.remove(); }); // Google Sheet refresh stays with the owner
+  const dz = q("#drop"); if (dz) dz.innerHTML = dz.innerHTML.replace(" (a Google Sheet .xlsx works too)", "");
+  const sheet = q(".sheet"); if (sheet) sheet.style.zoom = "";
+  const data = Object.assign(JSON.parse(ser()), { snap: "copy-" + Date.now() });
+  if (data.tab === "ck") data.tab = "pl";
+  delete data.gs; // never send the Google Sheet link
+  // the copy shows the figures only: no DRAFT marks, no Google Sheet source notes
+  for (const m of Object.values(data.months || {})) for (const pl of Object.values(m.pl || {})){
+    delete pl.draft; delete pl.src; delete pl.gsRows;
+    if (/^Google Sheet/.test(pl.file || "")) pl.file = "";
+  }
+  q("#embedded").textContent = JSON.stringify(data).replace(/</g, "\\u003c");
+  return "<!DOCTYPE html>\n" + doc.outerHTML;
+}
+window.buildCopy = buildCopy;
+$("savecopy").addEventListener("click", () => {
+  if (!projects().length){ alert("Load at least one report first."); return; }
+  const d = new Date(), pad = n => String(n).padStart(2, "0");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([buildCopy()], { type: "text/html" }));
+  a.download = "CONMIX Project Reports " + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+$("print").addEventListener("click", () => { anPrep(); setTimeout(() => window.print(), 150); });
+$("xlsx").addEventListener("click", () => exportExcel().catch(e => alert("Excel export failed: " + (e.message || e))));
+async function exportExcel(){
+  const sheet = document.querySelector(".sheet"), tbl = sheet && sheet.querySelector(".pft"); if (!tbl) return;
+  const isCk = state.tab === "ck", title = sheet.querySelector(".ttl").textContent.trim();
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet(isCk ? "Check" : "Portfolio", {
+    views: [{ showGridLines: false }],
+    pageSetup: { paperSize: 9, orientation: isCk ? "portrait" : "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+      horizontalCentered: true, margins: { left: 0.3, right: 0.3, top: 0.45, bottom: 0.5, header: 0.2, footer: 0.25 } },
+    headerFooter: { oddFooter: "&L&8" + title.replace(/&/g, "&&") + "&R&8Page &P of &N" } });
+  const rows = [...tbl.rows];
+  const ncol = Math.max(...rows.map(r => [...r.cells].reduce((s, c) => s + c.colSpan, 0)));
+  const TNR = "Times New Roman", thin = { style: "thin", color: { argb: "FF000000" } };
+  const fill = c => ({ type: "pattern", pattern: "solid", fgColor: { argb: "FF" + c } });
+  const widths = Array(ncol).fill(6);
+  // heading block
+  ws.getCell(1, 1).value = "Company : CONMIX"; ws.getCell(2, 1).value = "Department : Cost Control Dep.";
+  [1, 2].forEach(r => ws.getCell(r, 1).font = { name: "Arial", bold: true, size: 10 });
+  ws.mergeCells(4, 1, 4, ncol);
+  Object.assign(ws.getCell(4, 1), { value: title, font: { name: "Arial", bold: true, size: 16 }, alignment: { horizontal: "center", vertical: "middle" } });
+  ws.getRow(4).height = 30;
+  const sub = sheet.querySelector(".pfdate"); const sb = sub && sub.querySelector("b"); ws.getCell(5, 1).value = !sub ? "" : isCk || !sb ? sub.innerText.trim() : (sheet.classList.contains("cmp") ? "Comparing: " : "Report Date: ") + sb.innerText.trim();
+  ws.getCell(5, 1).font = { name: TNR, size: 12, bold: true };
+  const img = sheet.querySelector(".logo img");
+  if (img){ const id = wb.addImage({ base64: img.src, extension: "jpeg" }); ws.addImage(id, { tl: { col: ncol - 2, row: 0 }, ext: { width: 130, height: 58 } }); }
+  // table
+  const start = 7; let r = start, di = 0; const merged = new Set(), spans = [], pgCells = [];
+  const FN = isCk ? TNR : "Calibri", nHd = rows.filter(x => x.classList.contains("hd")).length, lite = { style: "thin", color: { argb: "FFD9DDE5" } };
+  for (const tr of rows){
+    let c = 1, lines = 1;
+    const hd = tr.classList.contains("hd"), grp = tr.classList.contains("grp"), tot = tr.classList.contains("tot"), ph = tr.classList.contains("ph"), xo = tr.classList.contains("xo");
+    for (const td of tr.cells){
+      while (merged.has(r + ":" + c)) c++;
+      const cell = ws.getCell(r, c), cs = td.colSpan;
+      let text = td.innerText.trim(), val = text, fmt = null;
+      const small = td.querySelector("small");
+      if (small){
+        const main = text.replace(small.innerText.trim(), "").trim();
+        val = { richText: [{ text: main, font: { name: TNR, bold: true, size: 11 } }, { text: "\n" + small.innerText.trim(), font: { name: "Arial", size: 8, color: { argb: "FF555555" } } }] };
+        lines = 2; text = main;
+      } else if (!hd && td.dataset.r){
+        val = +td.dataset.r; fmt = td.dataset.f || "#,##0;[Red](#,##0)"; text = (td.dataset.f ? "▲ " : "(") + Math.abs(val).toLocaleString("en-US") + ")";
+      } else if (!hd){
+        const m = text.match(/^(\()?(-)?([\d,]+(?:\.(\d+))?)(%|M)?\)?$/);
+        if (m && /\d/.test(m[3])){
+          let v = parseFloat(m[3].replace(/,/g, "")); if (m[1] || m[2]) v = -v;
+          const d = m[4] ? m[4].length : 0, z = d ? "0." + "0".repeat(d) : "0";
+          const kd = d && (!isCk || Math.abs(v) < 100);
+          if (m[5] === "M"){ fmt = '#,##0.00"M";[Red](#,##0.00"M")'; m[5] = ""; } else if (m[5]){ v /= 100; fmt = z + "%;[Red](" + z + "%)"; } else fmt = "#,##0" + (kd ? z.slice(1) : "") + ";[Red](#,##0" + (kd ? z.slice(1) : "") + ")";
+          if (!fmt.includes('"M"') && !m[5] && !kd) v = Math.round(v);
+          val = v;
+        }
+      }
+      cell.value = val; if (fmt) cell.numFmt = fmt;
+      const k = td.classList;
+      cell.font = { name: FN, size: 11, bold: hd || tot || ph || k.contains("pn") || k.contains("lb") || k.contains("b"), italic: xo,
+        color: { argb: hd || k.contains("st") && /bad|good|warn/.test(td.className) ? "FFFFFFFF" : k.contains("neg") ? "FFC00000" : k.contains("b") ? "FF1B4AA0" : xo ? "FF555555" : "FF000000" } };
+      cell.alignment = { vertical: "middle", wrapText: hd || !!small, horizontal: hd || k.contains("c") || k.contains("st") ? "center" : fmt ? "right" : "left" };
+      if (!isCk){
+        const navy = { style: "medium", color: { argb: "FFE0461F" } }, sep = k.contains("sep") ? { style: "medium", color: { argb: "FFC9D0DC" } } : lite;
+        cell.border = hd ? { top: lite, left: lite, bottom: lite, right: lite } : { top: tot ? navy : lite, bottom: tot ? navy : lite, left: sep, right: lite };
+        if (!hd && !tot) cell.font.color = { argb: k.contains("vu") ? "FF1F7A4A" : k.contains("vd") ? "FFC4352B" : k.contains("vn") ? "FF5B6577" : k.contains("dz") ? "FFB8BFCC" : k.contains("neg") ? "FFC62828" : k.contains("st") ? "FFFFFFFF" : k.contains("pn") ? "FFE0461F" : k.contains("cl") ? "FF5B6577" : "FF1D2433" };
+        if (tot) cell.font.color = { argb: k.contains("vu") ? "FF1F7A4A" : k.contains("vd") ? "FFC4352B" : k.contains("neg") ? "FFC62828" : "FFE0461F" };
+        const pf = hd ? (grp ? "E0461F" : "C23A14") : tot ? "FDECE7" : k.contains("bad") ? "D0432A" : k.contains("good") ? "2E9E5B" : k.contains("warn") ? "D99A1C" : di % 2 ? "F4F5F7" : null;
+        if (pf) cell.fill = fill(pf);
+        if (k.contains("pg")) pgCells.push(cell.address);
+        if (cs > 1){ ws.mergeCells(r, c, r, c + cs - 1); for (let i = 1; i < cs; i++) merged.add(r + ":" + (c + i)); }
+        const parts = text.split("\n"); lines = Math.max(lines, parts.length);
+        const need = Math.max(...parts.map(s => s.length * (hd ? 1.0 : tot || cell.font.bold ? 1.12 : 1.02) + 2));
+        if (cs === 1) widths[c - 1] = Math.max(widths[c - 1], need); else spans.push([c - 1, cs, need]);
+        c += cs; continue;
+      }
+      cell.border = { top: tot || ph ? { style: "medium" } : thin, left: thin, bottom: thin, right: thin };
+      const f = hd ? "E0461F" : tot || ph ? "FBDCD2" : k.contains("bad") ? "D0432A" : k.contains("good") ? "2E9E5B" : k.contains("warn") ? "D99A1C" : k.contains("v") ? "F2F2F2" : null;
+      if (f && !hd && !tot && !ph && k.contains("v") && !isCk && (r - start) % 2 === 0) cell.fill = fill("E6ECF7"); else if (f) cell.fill = fill(f);
+      if (k.contains("pg")) pgCells.push(cell.address);
+      if (cs > 1){ ws.mergeCells(r, c, r, c + cs - 1); for (let i = 1; i < cs; i++) merged.add(r + ":" + (c + i)); }
+      const parts = text.split("\n"); lines = Math.max(lines, parts.length);
+      const fx = hd ? 1.1 : tot || ph || cell.font.bold ? 1.3 : 1.15, need = Math.max(...parts.map(s => s.length * fx + 3));
+      if (cs === 1) widths[c - 1] = Math.max(widths[c - 1], need); else spans.push([c - 1, cs, need]);
+      c += cs;
+    }
+    ws.getRow(r).height = !isCk && hd ? (grp ? 30 : 48) : lines > 1 ? lines * 15 + 6 : tot ? 26 : 22;
+    if (!hd && !tot) di++;
+    r++;
+  }
+  spans.forEach(([i, cs, need]) => { const have = widths.slice(i, i + cs).reduce((a, b) => a + b, 0); if (have < need) widths[i + cs - 1] += need - have; });
+  if (isCk) widths.forEach((w, i) => ws.getColumn(i + 1).width = Math.min(Math.ceil(w), i === 0 ? 44 : 40));
+  else { // AutoFit: measure every cell's displayed text in its own font, like Excel's column AutoFit
+    const cx = document.createElement("canvas").getContext("2d"), fit = Array(ncol).fill(0);
+    const shown = c => { const v = c.value; if (v == null) return ""; if (typeof v === "number"){ const f = c.numFmt || "";
+        if (f.includes("%")) return (v * 100).toFixed((f.split(".")[1] || "").replace(/[^0]/g, "").length) + "%" + (v < 0 ? "()" : "");
+        const d = f.includes(".") ? (f.split(".")[1] || "").replace(/[^0]/g, "").length / 2 : 0;
+        return Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) + (v < 0 ? "()" : ""); }
+      return String(v.richText ? v.richText.map(x => x.text).join("") : v); };
+    for (let rr = start; rr < r; rr++) for (let cc = 1; cc <= ncol; cc++){
+      const c = ws.getCell(rr, cc); if (c.isMerged && c.master.address !== c.address) continue;
+      if (c.isMerged) continue; // merged cells are ignored by AutoFit
+      cx.font = (c.font && c.font.bold ? "bold " : "") + ((c.font && c.font.size) || 11) * 96 / 72 + "px " + ((c.font && c.font.name) || "Calibri");
+      const px = Math.max(...shown(c).split("\n").map(t => cx.measureText(t).width));
+      fit[cc - 1] = Math.max(fit[cc - 1], px);
+    }
+    fit.forEach((px, i) => ws.getColumn(i + 1).width = Math.max(4, Math.round((px + 14) / 7 * 100) / 100));
+    if (pgCells.length) ws.getColumn(pgCells[0].replace(/\d+/, "")).width = 20.71; // Progress: 150 px
+  }
+  ws.pageSetup.printTitlesRow = start + ":" + (start + Math.max(nHd, 1) - 1);
+  if (pgCells.length){
+    const c0 = pgCells[0].replace(/\d+/, ""), rs = pgCells.map(a => +a.replace(/\D+/, ""));
+    ws.addConditionalFormatting({ ref: c0 + Math.min(...rs) + ":" + c0 + Math.max(...rs),
+      rules: [{ type: "dataBar", priority: 1, gradient: false, minLength: 0, maxLength: 100, showValue: true,
+        cfvo: [{ type: "num", value: 0 }, { type: "num", value: 1 }], color: { argb: "FF7FA6DC" } }] });
+  }
+  const unit = sheet.querySelector(".pfunit");
+  if (unit){ const uc = ws.getCell(5, ncol); uc.value = "Amounts in SAR"; uc.font = { name: TNR, size: 11, bold: true, italic: true }; uc.alignment = { horizontal: "right" }; }
+  const leg = sheet.querySelector(".pflegend");
+  if (leg){
+    r++; ws.mergeCells(r, 1, r, ncol);
+    Object.assign(ws.getCell(r, 1), { value: leg.innerText.trim(), font: { name: "Arial", size: 10, bold: true, color: { argb: "FFE0461F" } }, alignment: { wrapText: true, vertical: "middle" } });
+    ws.getRow(r).height = 30;
+  }
+  const note = sheet.querySelector(".pfnote");
+  if (note){
+    r++; ws.mergeCells(r, 1, r, ncol);
+    const t = note.innerText.trim(), tot = widths.reduce((a, b) => a + Math.min(b, 34), 0);
+    Object.assign(ws.getCell(r, 1), { value: t, font: { name: "Arial", size: 9, color: { argb: "FF444444" } }, alignment: { wrapText: true, vertical: "top" } });
+    ws.getRow(r).height = Math.max(1, t.split("\n").reduce((a, s) => a + Math.ceil(s.length / (tot * 1.15)), 0)) * 13 + 4;
+  }
+  ws.pageSetup.printArea = "A1:" + ws.getColumn(ncol).letter + r;
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  a.download = document.title + ".xlsx"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  window.__lastXlsx = buf;
+}
+$("main").addEventListener("change", e => {
+  if (e.target.id !== "linksel") return;
+  const p = projects().find(p => p.key === state.sel); if (!p || !p.ex) return;
+  p.ex.link = e.target.value; save();
+  const np = projects().find(q => q.ex === p.ex); if (np) state.sel = np.key;
+  render();
+});
+const drop = $("drop"), file = $("file");
+drop.addEventListener("click", () => file.click());
+file.addEventListener("change", () => { loadFiles(file.files); file.value = ""; });
+["dragover","dragenter"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); document.body.classList.add("dragging"); }));
+["dragleave","drop"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); if (ev === "drop" || !e.relatedTarget) document.body.classList.remove("dragging"); }));
+document.addEventListener("drop", e => loadFiles(e.dataTransfer.files));
+$("clear").addEventListener("click", () => { if (state.month && confirm("Delete all reports of " + monthLabel(state.month) + "? Other months are kept.")){ delete state.months[state.month]; useMonth(monthKeys().pop() || null); messages = []; infos = []; save(); render(); } });
+render();
+</script>
+<script>
+/* installable app (Chrome / Edge): offline cache, and open PDFs with the app */
+if (location.protocol === "https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("launchQueue" in window) launchQueue.setConsumer(async p => {
+  if (!p.files || !p.files.length) return;
+  const files = [];
+  for (const h of p.files){ const f = await h.getFile(); files.push({ name: f.name, buf: await f.arrayBuffer() }); }
+  if (files.length) loadBuffers(files);
+});
+</script>
+</body>
+</html>
