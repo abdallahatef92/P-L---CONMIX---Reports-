@@ -86,9 +86,7 @@ table.gsoc{width:100%;border-collapse:collapse}.gsoc th{font-size:11.5px;color:#
 .carry{background:#fff;color:var(--ink);border-radius:9px;padding:10px 11px;font-size:12.5px;display:flex;flex-direction:column;gap:8px}
 .carry[hidden]{display:none}
 .carry .cfh{line-height:1.35}.carry .cfh b{color:#E0461F}
-.carry .cfl{display:flex;flex-direction:column;gap:3px;max-height:150px;overflow:auto}
-.carry label{display:flex;align-items:center;gap:7px;cursor:pointer}.carry label span{flex:1}.carry label i{font-style:normal;font-size:10.5px;color:var(--muted)}
-.carry input{accent-color:#E0461F;margin:0}
+.cfnote{font-size:12px;color:#5b6577;margin-top:8px;line-height:1.5}
 .carry .btn{background:#E0461F;color:#fff;border-color:#E0461F;font-weight:700}.carry .btn:hover{background:#c23a14}
 .draftm{margin:-30px 0 18px;text-align:center;font:700 12px Arial,Helvetica,sans-serif;color:#9a5b00;letter-spacing:.5px}
 .srcn{font-size:12px;color:#667085;margin-left:auto}
@@ -429,7 +427,7 @@ table.anmx tr.tot td{border-top:2px solid #E0461F;font-weight:700}
 <body>
 <header class="topbar">
   <div class="tlogo"><img src="data:image/jpeg;base64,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" alt="CONMIX"></div>
-  <div class="brand">CONMIX Project Reports <span class="ver" title="App version and build date">v1.1.0 · 2026-12-08</span></div>
+  <div class="brand">CONMIX Project Reports <span class="ver" title="App version and build date">v1.1.1 · 2026-12-08</span></div>
   <label class="psel msel"><span>Month</span><select id="msel"></select></label>
   <label class="psel"><span>Project</span><select id="psel"></select></label>
   <nav class="ttabs"><button class="tab" data-t="pl">P&amp;L Report</button><button class="tab" data-t="ex">Grand Summary</button><button class="tab" data-t="pf">Portfolio</button><button class="tab" data-t="an">Analysis</button></nav>
@@ -463,6 +461,7 @@ table.anmx tr.tot td{border-top:2px solid #E0461F;font-weight:700}
 <main id="main"></main>
 <div class="gsd" id="gsdlg" hidden><div id="gsbox"></div></div>
 <div class="gqpop" id="gsqpop" hidden></div>
+<div class="gqpop pop" id="cfpop" hidden></div>
 
 <script id="embedded" type="application/json"></script>
 <script>/*! ExcelJS 19-10-2023 */
@@ -1230,9 +1229,25 @@ const cfTag = p => { const c = cfOf(p); return c ? `<span class="dft cf" title="
 function renderCarry(){
   const el = $("carry"); if (!el) return; const C = carryList();
   el.hidden = !C; if (!C) return;
-  el.innerHTML = `<div class="cfh"><b>${C.miss.length} project${C.miss.length > 1 ? "s" : ""}</b> from ${monthLabel(C.k)} ${C.miss.length > 1 ? "have" : "has"} no report this month</div>
-    <div class="cfl">${C.miss.map(p => `<label><input type="checkbox" data-cf="${esc(p.key)}" checked><span>${esc(p.name)}</span><i>${[p.pl ? "P&amp;L" : "", p.ex ? "GS" : ""].filter(Boolean).join(" + ")}</i></label>`).join("")}</div>
-    <button class="btn" id="cfgo">Carry forward to ${monthLabel(state.month)}</button>`;
+  el.innerHTML = `<div class="cfh"><b>${C.miss.length} project${C.miss.length > 1 ? "s" : ""}</b> from ${monthLabel(C.k)} ${C.miss.length > 1 ? "have" : "has"} no report this month: ${esc(C.miss.map(p => p.name).join(", "))}</div>
+    <button class="btn" data-cfall>Carry forward…</button>`;
+}
+// picker popup: Carry / Skip per project, like the Google Sheet review
+let CF = null; // { k, ch:{ key: "use"|"skip" } }
+function cfOpen(){ const C = carryList(); if (!C) return; CF = { k:C.k, m:state.month, ch:{} }; for (const p of C.miss) CF.ch[p.key] = "use"; cfRender(); }
+function cfRender(){
+  const el = $("cfpop"); const C = CF && carryList();
+  if (!C || C.k !== CF.k || CF.m !== state.month){ CF = null; el.hidden = true; return; }
+  const seg = (k, cur) => `<span class="gsseg">${[["use", "Carry"], ["skip", "Skip"]].map(([v, l]) => `<button data-cfch="${esc(k)}" data-v="${v}" class="${cur === v ? "on k" + v : ""}">${l}</button>`).join("")}</span>`;
+  const n = v => C.miss.filter(p => CF.ch[p.key] === v).length;
+  const info = p => { const d = p.pl ? p.pl.date : p.ex && p.ex.info && p.ex.info.cutoff, gp = p.pl ? plGet(p.pl, /^eac gross profit %/i) : "";
+    return [p.pl ? `<span class="gsp gr">P&amp;L</span>` : "", p.ex ? `<span class="gsp gr">GS</span>` : "", d ? "Data date " + esc(d) : "", gp ? "· GP " + esc(gp) : ""].join(" "); };
+  el.hidden = false;
+  el.innerHTML = `<div class="gqh"><b>Carry forward to ${monthLabel(state.month)}</b><span>· no new report this month, last loaded in ${monthLabel(C.k)}</span><button class="gqx" data-cfx title="Close">&times;</button></div><div class="gqb">
+    <div class="gqq">Choose the projects to copy from ${monthLabel(C.k)}</div>
+    ${C.miss.map(p => `<div class="gqr"><span class="nm">${esc(p.name)}</span><span class="why">${info(p)}</span>${seg(p.key, CF.ch[p.key])}</div>`).join("")}
+    <div class="cfnote">The copy keeps its ${monthShort(C.k)} figures and Data Date and is tagged <span class="dft cf">${monthShort(C.k).toUpperCase()}</span>. Uploading a new report later replaces it.</div></div>
+    <div class="gqf"><span>${n("use")} Carry · ${n("skip")} Skip</span><button class="gsb2" data-cfx>Cancel</button><button class="gsb1" data-cfgo ${n("use") ? "" : "disabled"}>Carry forward${n("use") ? " (" + n("use") + ")" : ""}</button></div>`;
 }
 
 /* ---------- rendering ---------- */
@@ -1632,7 +1647,7 @@ function fitScreen(){
 }
 addEventListener("resize", () => { clearTimeout(fitScreen.t); fitScreen.t = setTimeout(fitScreen, 120); });
 function addVer(){ const v = document.querySelector(".ver"); $("main").querySelectorAll(".sheet").forEach(sh => { if (!sh.querySelector(".pver")) (sh.classList.contains("an") && sh.querySelector(".pfdate") || sh).insertAdjacentHTML("beforeend", `<div class="pver">CONMIX Project Reports ${esc(v ? v.textContent.trim() : "")}</div>`); }); }
-function render(){ gsStatus(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
+function render(){ if (CF) cfRender(); gsStatus(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
 function renderInner(){
   const ps = projects();
   if (state.tab === "ck" && !$("ckbtn")) state.tab = "pl";
@@ -1649,7 +1664,7 @@ function renderInner(){
   ms.disabled = !keys.length;
   const notes = [], C = carryList();
   const dbNote = (DB.h && !DB.ok ? `<div class="msg info">Data file <b>${esc(DB.h.name)}</b> needs your permission to reconnect.<button class="btn" data-dbconnect>Reconnect</button></div>` : "")
-    + (C ? `<div class="msg info">${monthLabel(state.month)}: ${ps.length} of ${ps.length + C.miss.length} projects loaded – no new report for ${esc(C.miss.map(p => p.name).join(", "))} (last loaded in ${monthLabel(C.k)}).<button class="btn" data-cfall>Carry forward from ${monthShort(C.k)}</button></div>` : "");
+    + (C ? `<div class="msg info">${monthLabel(state.month)}: ${ps.length} of ${ps.length + C.miss.length} projects loaded – no new report for ${esc(C.miss.map(p => p.name).join(", "))} (last loaded in ${monthLabel(C.k)}).<button class="btn" data-cfall>Carry forward…</button></div>` : "");
   const msgs = messages.length || notes.length || infos.length || dbNote ? `<div class="msgs">${dbNote}${infos.map(m => `<div class="msg info">${esc(m)}</div>`).join("")}${notes.map(m => `<div class="msg info">${esc(m)}</div>`).join("")}${messages.map(m => `<div class="msg">${esc(m)}</div>`).join("")}</div>` : "";
   const p = ps.find(p => p.key === state.sel);
   // the browser uses the page title as the default file name when saving as PDF
@@ -1846,10 +1861,13 @@ addEventListener("beforeprint", anPrep);
 addEventListener("afterprint", anUnprep);
 
 /* ---------- events ---------- */
-$("carry").addEventListener("click", e => { if (!e.target.closest("#cfgo")) return;
-  const keys = [...$("carry").querySelectorAll("[data-cf]:checked")].map(x => x.dataset.cf);
-  if (!keys.length) return; const n = carryForward(keys);
-  infos = [n + " project" + (n > 1 ? "s" : "") + " carried forward to " + monthLabel(state.month) + " – upload a new report any time to replace " + (n > 1 ? "them" : "it") + "."]; render(); });
+$("carry").addEventListener("click", e => { if (!e.target.closest("[data-cfall]")) return; $("pclose").click(); cfOpen(); });
+$("cfpop").addEventListener("click", e => {
+  if (e.target.closest("[data-cfx]")){ CF = null; cfRender(); return; }
+  const b = e.target.closest("[data-cfch]"); if (b){ CF.ch[b.dataset.cfch] = b.dataset.v; cfRender(); return; }
+  if (e.target.closest("[data-cfgo]")){ const keys = Object.keys(CF.ch).filter(k => CF.ch[k] === "use"); CF = null;
+    const n = carryForward(keys); cfRender();
+    infos = [n + " project" + (n > 1 ? "s" : "") + " carried forward to " + monthLabel(state.month) + " – upload a new report any time to replace " + (n > 1 ? "them" : "it") + "."]; render(); } });
 $("plist").addEventListener("click", e => {
   const rm = e.target.closest(".rm");
   if (rm){
@@ -1865,8 +1883,7 @@ $("plist").addEventListener("click", e => {
 $("main").addEventListener("change", e => { if (e.target.matches("[data-anb]")){ state.anb = e.target.value; save(); render(); }
   if (e.target.matches("[data-cmpa]")){ useMonth(e.target.value); messages = []; infos = []; save(); render(); }
   if (e.target.matches("[data-cmpb]")){ state.cmp = e.target.value; save(); render(); } });
-$("main").addEventListener("click", e => { if (e.target.closest("[data-cfall]")){ const n = carryForward();
-    infos = [n + " project" + (n > 1 ? "s" : "") + " carried forward to " + monthLabel(state.month) + " – upload a new report any time to replace " + (n > 1 ? "them" : "it") + "."]; render(); return; }
+$("main").addEventListener("click", e => { if (e.target.closest("[data-cfall]")){ cfOpen(); return; }
   const b = e.target.closest("[data-pfv],[data-plv]"); if (!b) return;
   if (b.dataset.pfv) state.pfv = b.dataset.pfv; else state.plv = b.dataset.plv; save(); render(); });
 $("main").addEventListener("click", e => { const b = e.target.closest("[data-anp]"); if (b){ state.anp = +b.dataset.anp; save(); render(); } });

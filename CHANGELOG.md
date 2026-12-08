@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "CONMIX Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add an entry here, commit, tag and push.
 
+## 1.1.1 – 2026-12-08
+- **Carry forward** now opens a picker, like the Google Sheet review: every project with no new report this month is listed with its Data Date and GP, and you choose **Carry** or **Skip** for each. A skipped project stays on offer, so you can carry it later.
+
 ## 1.1.0 – 2026-12-08
 - **Carry forward**: when a month has fewer projects than the month before (e.g. 5 in September, 4 in October), the app lists the projects with no new report and can copy their last P&L and Grand Summary into the current month – from the notice above the report ("Carry forward from Sep-26") or from Edit projects, where you can tick which ones. Carried projects show a grey month tag (e.g. SEP-26) in the project list and the Portfolio, keep their original Data Date, and count in the month's totals. Uploading a new report for the project replaces the carried copy. The earlier month is not changed.
 

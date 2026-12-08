@@ -1,7 +1,7 @@
 // Keeps the app working offline once installed. Network first, so a new version
 // on GitHub Pages is picked up the next time the app opens with internet.
 // Only touches its own caches (conmix-reports-*): other apps on this github.io origin keep theirs.
-const CACHE = "conmix-reports-1.1.0";
+const CACHE = "conmix-reports-1.1.1";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

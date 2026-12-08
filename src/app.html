@@ -86,9 +86,7 @@ table.gsoc{width:100%;border-collapse:collapse}.gsoc th{font-size:11.5px;color:#
 .carry{background:#fff;color:var(--ink);border-radius:9px;padding:10px 11px;font-size:12.5px;display:flex;flex-direction:column;gap:8px}
 .carry[hidden]{display:none}
 .carry .cfh{line-height:1.35}.carry .cfh b{color:#E0461F}
-.carry .cfl{display:flex;flex-direction:column;gap:3px;max-height:150px;overflow:auto}
-.carry label{display:flex;align-items:center;gap:7px;cursor:pointer}.carry label span{flex:1}.carry label i{font-style:normal;font-size:10.5px;color:var(--muted)}
-.carry input{accent-color:#E0461F;margin:0}
+.cfnote{font-size:12px;color:#5b6577;margin-top:8px;line-height:1.5}
 .carry .btn{background:#E0461F;color:#fff;border-color:#E0461F;font-weight:700}.carry .btn:hover{background:#c23a14}
 .draftm{margin:-30px 0 18px;text-align:center;font:700 12px Arial,Helvetica,sans-serif;color:#9a5b00;letter-spacing:.5px}
 .srcn{font-size:12px;color:#667085;margin-left:auto}
@@ -463,6 +461,7 @@ table.anmx tr.tot td{border-top:2px solid #E0461F;font-weight:700}
 <main id="main"></main>
 <div class="gsd" id="gsdlg" hidden><div id="gsbox"></div></div>
 <div class="gqpop" id="gsqpop" hidden></div>
+<div class="gqpop pop" id="cfpop" hidden></div>
 
 <script id="embedded" type="application/json"></script>
 <script>/*__EXCELJS__*/</script>
@@ -1099,9 +1098,25 @@ const cfTag = p => { const c = cfOf(p); return c ? `<span class="dft cf" title="
 function renderCarry(){
   const el = $("carry"); if (!el) return; const C = carryList();
   el.hidden = !C; if (!C) return;
-  el.innerHTML = `<div class="cfh"><b>${C.miss.length} project${C.miss.length > 1 ? "s" : ""}</b> from ${monthLabel(C.k)} ${C.miss.length > 1 ? "have" : "has"} no report this month</div>
-    <div class="cfl">${C.miss.map(p => `<label><input type="checkbox" data-cf="${esc(p.key)}" checked><span>${esc(p.name)}</span><i>${[p.pl ? "P&amp;L" : "", p.ex ? "GS" : ""].filter(Boolean).join(" + ")}</i></label>`).join("")}</div>
-    <button class="btn" id="cfgo">Carry forward to ${monthLabel(state.month)}</button>`;
+  el.innerHTML = `<div class="cfh"><b>${C.miss.length} project${C.miss.length > 1 ? "s" : ""}</b> from ${monthLabel(C.k)} ${C.miss.length > 1 ? "have" : "has"} no report this month: ${esc(C.miss.map(p => p.name).join(", "))}</div>
+    <button class="btn" data-cfall>Carry forward…</button>`;
+}
+// picker popup: Carry / Skip per project, like the Google Sheet review
+let CF = null; // { k, ch:{ key: "use"|"skip" } }
+function cfOpen(){ const C = carryList(); if (!C) return; CF = { k:C.k, m:state.month, ch:{} }; for (const p of C.miss) CF.ch[p.key] = "use"; cfRender(); }
+function cfRender(){
+  const el = $("cfpop"); const C = CF && carryList();
+  if (!C || C.k !== CF.k || CF.m !== state.month){ CF = null; el.hidden = true; return; }
+  const seg = (k, cur) => `<span class="gsseg">${[["use", "Carry"], ["skip", "Skip"]].map(([v, l]) => `<button data-cfch="${esc(k)}" data-v="${v}" class="${cur === v ? "on k" + v : ""}">${l}</button>`).join("")}</span>`;
+  const n = v => C.miss.filter(p => CF.ch[p.key] === v).length;
+  const info = p => { const d = p.pl ? p.pl.date : p.ex && p.ex.info && p.ex.info.cutoff, gp = p.pl ? plGet(p.pl, /^eac gross profit %/i) : "";
+    return [p.pl ? `<span class="gsp gr">P&amp;L</span>` : "", p.ex ? `<span class="gsp gr">GS</span>` : "", d ? "Data date " + esc(d) : "", gp ? "· GP " + esc(gp) : ""].join(" "); };
+  el.hidden = false;
+  el.innerHTML = `<div class="gqh"><b>Carry forward to ${monthLabel(state.month)}</b><span>· no new report this month, last loaded in ${monthLabel(C.k)}</span><button class="gqx" data-cfx title="Close">&times;</button></div><div class="gqb">
+    <div class="gqq">Choose the projects to copy from ${monthLabel(C.k)}</div>
+    ${C.miss.map(p => `<div class="gqr"><span class="nm">${esc(p.name)}</span><span class="why">${info(p)}</span>${seg(p.key, CF.ch[p.key])}</div>`).join("")}
+    <div class="cfnote">The copy keeps its ${monthShort(C.k)} figures and Data Date and is tagged <span class="dft cf">${monthShort(C.k).toUpperCase()}</span>. Uploading a new report later replaces it.</div></div>
+    <div class="gqf"><span>${n("use")} Carry · ${n("skip")} Skip</span><button class="gsb2" data-cfx>Cancel</button><button class="gsb1" data-cfgo ${n("use") ? "" : "disabled"}>Carry forward${n("use") ? " (" + n("use") + ")" : ""}</button></div>`;
 }
 
 /* ---------- rendering ---------- */
@@ -1501,7 +1516,7 @@ function fitScreen(){
 }
 addEventListener("resize", () => { clearTimeout(fitScreen.t); fitScreen.t = setTimeout(fitScreen, 120); });
 function addVer(){ const v = document.querySelector(".ver"); $("main").querySelectorAll(".sheet").forEach(sh => { if (!sh.querySelector(".pver")) (sh.classList.contains("an") && sh.querySelector(".pfdate") || sh).insertAdjacentHTML("beforeend", `<div class="pver">CONMIX Project Reports ${esc(v ? v.textContent.trim() : "")}</div>`); }); }
-function render(){ gsStatus(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
+function render(){ if (CF) cfRender(); gsStatus(); renderInner(); addVer(); markNegatives($("main")); drawAN(projects()); fitPrint(); fitScreen(); }
 function renderInner(){
   const ps = projects();
   if (state.tab === "ck" && !$("ckbtn")) state.tab = "pl";
@@ -1518,7 +1533,7 @@ function renderInner(){
   ms.disabled = !keys.length;
   const notes = [], C = carryList();
   const dbNote = (DB.h && !DB.ok ? `<div class="msg info">Data file <b>${esc(DB.h.name)}</b> needs your permission to reconnect.<button class="btn" data-dbconnect>Reconnect</button></div>` : "")
-    + (C ? `<div class="msg info">${monthLabel(state.month)}: ${ps.length} of ${ps.length + C.miss.length} projects loaded – no new report for ${esc(C.miss.map(p => p.name).join(", "))} (last loaded in ${monthLabel(C.k)}).<button class="btn" data-cfall>Carry forward from ${monthShort(C.k)}</button></div>` : "");
+    + (C ? `<div class="msg info">${monthLabel(state.month)}: ${ps.length} of ${ps.length + C.miss.length} projects loaded – no new report for ${esc(C.miss.map(p => p.name).join(", "))} (last loaded in ${monthLabel(C.k)}).<button class="btn" data-cfall>Carry forward…</button></div>` : "");
   const msgs = messages.length || notes.length || infos.length || dbNote ? `<div class="msgs">${dbNote}${infos.map(m => `<div class="msg info">${esc(m)}</div>`).join("")}${notes.map(m => `<div class="msg info">${esc(m)}</div>`).join("")}${messages.map(m => `<div class="msg">${esc(m)}</div>`).join("")}</div>` : "";
   const p = ps.find(p => p.key === state.sel);
   // the browser uses the page title as the default file name when saving as PDF
@@ -1715,10 +1730,13 @@ addEventListener("beforeprint", anPrep);
 addEventListener("afterprint", anUnprep);
 
 /* ---------- events ---------- */
-$("carry").addEventListener("click", e => { if (!e.target.closest("#cfgo")) return;
-  const keys = [...$("carry").querySelectorAll("[data-cf]:checked")].map(x => x.dataset.cf);
-  if (!keys.length) return; const n = carryForward(keys);
-  infos = [n + " project" + (n > 1 ? "s" : "") + " carried forward to " + monthLabel(state.month) + " – upload a new report any time to replace " + (n > 1 ? "them" : "it") + "."]; render(); });
+$("carry").addEventListener("click", e => { if (!e.target.closest("[data-cfall]")) return; $("pclose").click(); cfOpen(); });
+$("cfpop").addEventListener("click", e => {
+  if (e.target.closest("[data-cfx]")){ CF = null; cfRender(); return; }
+  const b = e.target.closest("[data-cfch]"); if (b){ CF.ch[b.dataset.cfch] = b.dataset.v; cfRender(); return; }
+  if (e.target.closest("[data-cfgo]")){ const keys = Object.keys(CF.ch).filter(k => CF.ch[k] === "use"); CF = null;
+    const n = carryForward(keys); cfRender();
+    infos = [n + " project" + (n > 1 ? "s" : "") + " carried forward to " + monthLabel(state.month) + " – upload a new report any time to replace " + (n > 1 ? "them" : "it") + "."]; render(); } });
 $("plist").addEventListener("click", e => {
   const rm = e.target.closest(".rm");
   if (rm){
@@ -1734,8 +1752,7 @@ $("plist").addEventListener("click", e => {
 $("main").addEventListener("change", e => { if (e.target.matches("[data-anb]")){ state.anb = e.target.value; save(); render(); }
   if (e.target.matches("[data-cmpa]")){ useMonth(e.target.value); messages = []; infos = []; save(); render(); }
   if (e.target.matches("[data-cmpb]")){ state.cmp = e.target.value; save(); render(); } });
-$("main").addEventListener("click", e => { if (e.target.closest("[data-cfall]")){ const n = carryForward();
-    infos = [n + " project" + (n > 1 ? "s" : "") + " carried forward to " + monthLabel(state.month) + " – upload a new report any time to replace " + (n > 1 ? "them" : "it") + "."]; render(); return; }
+$("main").addEventListener("click", e => { if (e.target.closest("[data-cfall]")){ cfOpen(); return; }
   const b = e.target.closest("[data-pfv],[data-plv]"); if (!b) return;
   if (b.dataset.pfv) state.pfv = b.dataset.pfv; else state.plv = b.dataset.plv; save(); render(); });
 $("main").addEventListener("click", e => { const b = e.target.closest("[data-anp]"); if (b){ state.anp = +b.dataset.anp; save(); render(); } });
