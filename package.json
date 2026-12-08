@@ -1,6 +1,6 @@
 {
   "name": "conmix-project-reports",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Offline HTML viewer for CONMIX Project P&L and Cost Report Grand Summary PDF reports",
   "scripts": {
