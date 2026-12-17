@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "CONMIX Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add an entry here, commit, tag and push.
 
+## 1.1.2 – 2026-12-17
+- P&L month comparison: the tooltip on Actual Cost (PC), Actual Direct Cost and Actual In-Direct Cost now says "increased" / "decreased" instead of "worse" / "better".
+
 ## 1.1.1 – 2026-12-08
 - **Carry forward** now opens a picker, like the Google Sheet review: every project with no new report this month is listed with its Data Date and GP, and you choose **Carry** or **Skip** for each. A skipped project stays on offer, so you can carry it later.
 
