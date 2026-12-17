@@ -3,6 +3,9 @@
 The version shows in the app's top bar (next to "CONMIX Project Reports"), with the build date.
 To release: bump `version` in `package.json`, run `npm run build`, add an entry here, commit, tag and push.
 
+## 1.1.3 – 2026-12-17
+- **Remove one report**: the P&L and GS tags in Edit projects each have a small × that removes only that report (as in the ALSHOROUK app). The other report stays loaded; removing the last one removes the project.
+
 ## 1.1.2 – 2026-12-17
 - P&L month comparison: the tooltip on Actual Cost (PC), Actual Direct Cost and Actual In-Direct Cost now says "increased" / "decreased" instead of "worse" / "better".
 
